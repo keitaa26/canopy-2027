@@ -1,0 +1,449 @@
+import type { BurstShape, ShellTier } from '../types/fireworks';
+import { pickRandom } from '../utils/math';
+import { getNextVariedPalette } from '../utils/palettes';
+import type { AudioEngine } from '../engine/audio/AudioEngine';
+import type { FireworkEngine } from '../engine/fireworks/FireworkEngine';
+import type { ShowSequencer } from '../engine/fireworks/ShowSequencer';
+import type { SkyRenderer } from '../engine/scenery/SkyRenderer';
+
+const TAP_SHAPES: readonly BurstShape[] = [
+  'peony',
+  'chrysanthemum',
+  'willow',
+  'ring',
+  'crossette',
+  'palm',
+  'heart',
+  'star',
+  'flower',
+  'waterfall',
+];
+const HERO_SHAPES: readonly BurstShape[] = [
+  'chrysanthemum',
+  'willow',
+  'palm',
+  'ring',
+  'crossette',
+  'heart',
+  'star',
+  'flower',
+  'waterfall',
+];
+const HOLD_THRESHOLD_MS = 300;
+const IDLE_DIM_MS = 3500;
+const SWIPE_MIN_DIST = 95;
+const SWIPE_MAX_MS = 550;
+
+export class UIController {
+  private readonly engine: FireworkEngine;
+  private readonly sequencer: ShowSequencer;
+  private readonly audio: AudioEngine;
+  private readonly sky: SkyRenderer;
+
+  private readonly stage: HTMLElement;
+  private readonly toolbar: HTMLElement;
+  private readonly chargeRing: HTMLElement;
+  private readonly launchHint: HTMLElement;
+
+  private readonly btnSound: HTMLButtonElement;
+  private readonly soundLabel: HTMLElement;
+  private readonly iconSoundOff: Element;
+  private readonly iconSoundOn: Element;
+
+  private readonly btnFinale: HTMLButtonElement;
+  private readonly btnPace: HTMLButtonElement;
+  private readonly paceLabel: HTMLElement;
+  private readonly btnText: HTMLButtonElement;
+  private readonly textPopover: HTMLElement;
+  private readonly customTextInput: HTMLInputElement;
+  private readonly btnLaunchText: HTMLButtonElement;
+  private readonly btnHideUi: HTMLButtonElement;
+  private readonly btnRestoreUi: HTMLButtonElement;
+
+  private activePointerId: number | null = null;
+  private pointerDownTime = 0;
+  private pointerDownX = 0;
+  private pointerDownY = 0;
+  private pointerX = 0;
+  private pointerY = 0;
+  private swipePoints: Array<{ x: number; y: number }> = [];
+  private chargeTimer: number | null = null;
+  private isChargingHero = false;
+
+  private idleTimer: number | null = null;
+  private hintTimer: number | null = null;
+  private finaleFlashTimer: number | null = null;
+  private lastSparkleMs = 0;
+  private lastMoveX = 0;
+  private lastMoveY = 0;
+  private hasMoveSample = false;
+
+  constructor(
+    engine: FireworkEngine,
+    sequencer: ShowSequencer,
+    audio: AudioEngine,
+    sky: SkyRenderer,
+  ) {
+    this.engine = engine;
+    this.sequencer = sequencer;
+    this.audio = audio;
+    this.sky = sky;
+
+    this.stage = this.requireElement('stage');
+    this.toolbar = this.requireElement('toolbar');
+    this.chargeRing = this.requireElement('charge-ring');
+    this.launchHint = this.requireElement('launch-hint');
+
+    this.btnSound = this.requireElement<HTMLButtonElement>('btn-sound');
+    this.soundLabel = this.requireElement('sound-label');
+    this.iconSoundOff = this.requireElement('icon-sound-off');
+    this.iconSoundOn = this.requireElement('icon-sound-on');
+
+    this.btnFinale = this.requireElement<HTMLButtonElement>('btn-finale');
+    this.btnPace = this.requireElement<HTMLButtonElement>('btn-pace');
+    this.paceLabel = this.requireElement('pace-label');
+    this.btnText = this.requireElement<HTMLButtonElement>('btn-text');
+    this.textPopover = this.requireElement('text-popover');
+    this.customTextInput = this.requireElement<HTMLInputElement>('custom-text-input');
+    this.btnLaunchText = this.requireElement<HTMLButtonElement>('btn-launch-text');
+    this.btnHideUi = this.requireElement<HTMLButtonElement>('btn-hide-ui');
+    this.btnRestoreUi = this.requireElement<HTMLButtonElement>('restore-ui-btn');
+
+    this.audio.setOnStateChange((active) => this.updateSoundUI(active));
+    this.updateSoundUI(this.audio.isActive());
+
+    this.bindEvents();
+    this.resetIdleTimer();
+    this.hintTimer = window.setTimeout(() => {
+      this.fadeHint();
+    }, 6500);
+  }
+
+  private requireElement<T extends HTMLElement = HTMLElement>(id: string): T {
+    const el = document.getElementById(id);
+    if (!el) {
+      throw new Error(`Missing required UI element #${id}`);
+    }
+    return el as T;
+  }
+
+  private bindEvents(): void {
+    this.stage.addEventListener('pointerdown', this.handleStagePointerDown);
+    window.addEventListener('pointermove', this.handlePointerMove);
+    window.addEventListener('pointerup', this.handlePointerUp);
+    window.addEventListener('pointercancel', this.handlePointerCancel);
+
+    this.toolbar.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      this.wakeToolbar();
+    });
+    this.toolbar.addEventListener('pointerenter', () => this.wakeToolbar());
+
+    this.textPopover.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+    this.btnSound.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const active = this.audio.toggleMute();
+      this.updateSoundUI(active);
+      this.fadeHint();
+      this.resetIdleTimer();
+    });
+
+    this.btnFinale.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const active = this.audio.unlockFromGesture();
+      this.updateSoundUI(active);
+      this.sequencer.triggerGrandFinale();
+      this.fadeHint();
+      this.btnFinale.classList.add('is-bursting');
+      if (this.finaleFlashTimer !== null) {
+        window.clearTimeout(this.finaleFlashTimer);
+      }
+      this.finaleFlashTimer = window.setTimeout(() => {
+        this.btnFinale.classList.remove('is-bursting');
+      }, 1200);
+      this.resetIdleTimer();
+    });
+
+    this.btnPace.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nextPace = this.sequencer.getPace() === 'normal' ? 'calm' : 'normal';
+      this.sequencer.setPace(nextPace);
+      const isCalm = nextPace === 'calm';
+      this.paceLabel.textContent = isCalm ? 'Calm' : 'Normal';
+      this.btnPace.setAttribute('aria-pressed', String(isCalm));
+      this.btnPace.classList.toggle('is-active', isCalm);
+      this.resetIdleTimer();
+    });
+
+    this.btnText.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = this.textPopover.classList.contains('is-hidden');
+      this.setTextPopoverOpen(opening);
+      this.fadeHint();
+      this.resetIdleTimer();
+    });
+
+    this.btnLaunchText.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.submitCustomText();
+    });
+
+    this.customTextInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.submitCustomText();
+      } else if (e.key === 'Escape') {
+        this.setTextPopoverOpen(false);
+      }
+    });
+
+    this.btnHideUi.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.setTextPopoverOpen(false);
+      this.setUiHidden(true);
+    });
+
+    this.btnRestoreUi.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.btnRestoreUi.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.setUiHidden(false);
+    });
+
+    window.addEventListener('keydown', this.handleKeyDown);
+  }
+
+  private setTextPopoverOpen(open: boolean): void {
+    this.textPopover.classList.toggle('is-hidden', !open);
+    this.btnText.setAttribute('aria-expanded', String(open));
+    this.btnText.classList.toggle('is-active', open);
+    if (open) {
+      window.setTimeout(() => this.customTextInput.focus(), 40);
+    } else {
+      this.customTextInput.blur();
+    }
+  }
+
+  private submitCustomText(): void {
+    const text = this.customTextInput.value.trim();
+    if (!text) {
+      this.customTextInput.focus();
+      return;
+    }
+
+    const active = this.audio.unlockFromGesture();
+    this.updateSoundUI(active);
+    const { width, height } = this.engine.getViewportSize();
+
+    this.engine.launch({
+      targetX: width * 0.5,
+      targetY: height * 0.31,
+      startX: width * 0.5,
+      tier: 'large',
+      shape: 'customText',
+      palette: getNextVariedPalette(),
+      multiColor: Math.random() < 0.4,
+      customText: text,
+    });
+    this.audio.playShimmerChime();
+    this.customTextInput.value = '';
+    this.setTextPopoverOpen(false);
+    this.resetIdleTimer();
+  }
+
+  private handleStagePointerDown = (e: PointerEvent): void => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+    if (!this.textPopover.classList.contains('is-hidden')) {
+      this.setTextPopoverOpen(false);
+    }
+
+    this.wakeToolbar();
+    this.fadeHint();
+
+    const active = this.audio.unlockFromGesture();
+    this.updateSoundUI(active);
+
+    if (this.activePointerId !== null) return;
+    this.activePointerId = e.pointerId;
+    this.pointerDownTime = performance.now();
+    this.pointerDownX = e.clientX;
+    this.pointerDownY = e.clientY;
+    this.pointerX = e.clientX;
+    this.pointerY = e.clientY;
+    this.swipePoints = [{ x: e.clientX, y: e.clientY }];
+    this.isChargingHero = false;
+
+    this.clearChargeTimer();
+    this.chargeTimer = window.setTimeout(() => {
+      const moved = Math.hypot(this.pointerX - this.pointerDownX, this.pointerY - this.pointerDownY);
+      if (moved > 32) return; // Don't show charge ring during a swipe gesture
+      this.isChargingHero = true;
+      this.positionChargeRing(this.pointerX, this.pointerY);
+      this.chargeRing.classList.remove('is-charging');
+      void this.chargeRing.offsetWidth;
+      this.chargeRing.classList.add('is-charging');
+    }, HOLD_THRESHOLD_MS);
+  };
+
+  private handlePointerMove = (e: PointerEvent): void => {
+    this.wakeToolbar();
+    if (this.activePointerId === e.pointerId) {
+      this.pointerX = e.clientX;
+      this.pointerY = e.clientY;
+      const last = this.swipePoints[this.swipePoints.length - 1];
+      if (!last || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= 24) {
+        this.swipePoints.push({ x: e.clientX, y: e.clientY });
+        if (this.swipePoints.length > 14) {
+          this.swipePoints.shift();
+        }
+      }
+      if (this.isChargingHero) {
+        this.positionChargeRing(this.pointerX, this.pointerY);
+      }
+    }
+
+    const target = e.target as Element | null;
+    if (target && (this.toolbar.contains(target) || this.textPopover.contains(target))) {
+      this.hasMoveSample = false;
+      return;
+    }
+
+    const nowMs = performance.now();
+    if (nowMs - this.lastSparkleMs >= 28) {
+      const vx = this.hasMoveSample ? (e.clientX - this.lastMoveX) * 14 : 0;
+      const vy = this.hasMoveSample ? (e.clientY - this.lastMoveY) * 14 : 0;
+      this.engine.spawnCursorSparkle(e.clientX, e.clientY, vx, vy);
+      this.lastSparkleMs = nowMs;
+      this.lastMoveX = e.clientX;
+      this.lastMoveY = e.clientY;
+      this.hasMoveSample = true;
+    }
+  };
+
+  private handlePointerUp = (e: PointerEvent): void => {
+    if (this.activePointerId !== e.pointerId) return;
+
+    const heldMs = performance.now() - this.pointerDownTime;
+    const dragDist = Math.hypot(e.clientX - this.pointerDownX, e.clientY - this.pointerDownY);
+    const isSwipe = !this.isChargingHero && dragDist >= SWIPE_MIN_DIST && heldMs < SWIPE_MAX_MS;
+    const isHero = this.isChargingHero || (!isSwipe && heldMs >= HOLD_THRESHOLD_MS);
+    const swipePath = this.swipePoints.slice();
+    const x = e.clientX;
+    const y = e.clientY;
+
+    this.resetPointerState();
+
+    if (isSwipe) {
+      this.engine.launchSwipeBarrage(swipePath);
+      this.audio.playShimmerChime();
+      this.engine.spawnTapRipple(x, y);
+      return;
+    }
+
+    this.engine.spawnTapRipple(x, y);
+    this.sky.pulseNearbyLanterns(x, y);
+    if (y > window.innerHeight * 0.62 && Math.random() < 0.65) {
+      this.sky.releaseLantern(x);
+    }
+
+    if (isHero) {
+      const shape = pickRandom(HERO_SHAPES);
+      this.engine.launch({
+        targetX: x,
+        targetY: y,
+        tier: 'mega',
+        shape,
+        palette: getNextVariedPalette(),
+        multiColor: Math.random() < 0.7,
+      });
+    } else {
+      const shape = pickRandom(TAP_SHAPES);
+      const roll = Math.random();
+      const tier: ShellTier = roll < 0.3 ? 'small' : roll < 0.75 ? 'medium' : 'large';
+      this.engine.launch({
+        targetX: x,
+        targetY: y,
+        tier,
+        shape,
+        palette: getNextVariedPalette(),
+        multiColor: Math.random() < 0.45,
+      });
+    }
+  };
+
+  private handlePointerCancel = (e: PointerEvent): void => {
+    if (this.activePointerId === e.pointerId) {
+      this.resetPointerState();
+    }
+  };
+
+  private handleKeyDown = (e: KeyboardEvent): void => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.key === 'h' || e.key === 'H') {
+      this.setTextPopoverOpen(false);
+      this.setUiHidden(!document.body.classList.contains('ui-hidden'));
+    } else if (e.key === 'Escape' && document.body.classList.contains('ui-hidden')) {
+      this.setUiHidden(false);
+    }
+  };
+
+  private positionChargeRing(x: number, y: number): void {
+    this.chargeRing.style.left = `${x}px`;
+    this.chargeRing.style.top = `${y}px`;
+  }
+
+  private clearChargeTimer(): void {
+    if (this.chargeTimer !== null) {
+      window.clearTimeout(this.chargeTimer);
+      this.chargeTimer = null;
+    }
+  }
+
+  private resetPointerState(): void {
+    this.activePointerId = null;
+    this.isChargingHero = false;
+    this.swipePoints = [];
+    this.clearChargeTimer();
+    this.chargeRing.classList.remove('is-charging');
+  }
+
+  private updateSoundUI(active: boolean): void {
+    this.btnSound.setAttribute('aria-pressed', String(active));
+    this.btnSound.classList.toggle('is-active', active);
+    this.soundLabel.textContent = active ? 'Sound' : 'Muted';
+    this.iconSoundOn.classList.toggle('is-hidden', !active);
+    this.iconSoundOff.classList.toggle('is-hidden', active);
+  }
+
+  private setUiHidden(hidden: boolean): void {
+    document.body.classList.toggle('ui-hidden', hidden);
+    if (!hidden) {
+      this.wakeToolbar();
+    }
+  }
+
+  private wakeToolbar(): void {
+    this.toolbar.classList.remove('is-idle');
+    this.resetIdleTimer();
+  }
+
+  private resetIdleTimer(): void {
+    if (this.idleTimer !== null) {
+      window.clearTimeout(this.idleTimer);
+    }
+    this.idleTimer = window.setTimeout(() => {
+      if (this.textPopover.classList.contains('is-hidden')) {
+        this.toolbar.classList.add('is-idle');
+      }
+    }, IDLE_DIM_MS);
+  }
+
+  private fadeHint(): void {
+    this.launchHint.classList.add('is-faded');
+    if (this.hintTimer !== null) {
+      window.clearTimeout(this.hintTimer);
+      this.hintTimer = null;
+    }
+  }
+}

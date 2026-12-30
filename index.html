@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#030612" />
+    <title>Canopy 2027 — New Year Fireworks</title>
+  </head>
+  <body>
+    <main id="stage" aria-label="Interactive New Year 2027 fireworks canopy">
+      <canvas id="sky-canvas"></canvas>
+      <canvas id="fireworks-canvas"></canvas>
+      <canvas id="canopy-canvas"></canvas>
+      <div id="charge-ring" aria-hidden="true"></div>
+    </main>
+
+    <div id="ui-overlay">
+      <p id="launch-hint" aria-hidden="true">Tap sky · Swipe for salvo · Hold for MEGA</p>
+
+      <div id="text-popover" class="is-hidden" role="dialog" aria-label="Launch custom text firework">
+        <input
+          id="custom-text-input"
+          type="text"
+          maxlength="18"
+          placeholder="Write in the sky..."
+          autocomplete="off"
+          aria-label="Custom sky message"
+        />
+        <button id="btn-launch-text" type="button">Launch</button>
+      </div>
+
+      <nav id="toolbar" aria-label="Fireworks controls">
+        <button
+          id="btn-sound"
+          type="button"
+          class="control-btn"
+          aria-pressed="false"
+          title="Toggle sound"
+        >
+          <svg
+            id="icon-sound-off"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <svg
+            id="icon-sound-on"
+            class="is-hidden"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span class="btn-label" id="sound-label">Muted</span>
+        </button>
+
+        <button
+          id="btn-finale"
+          type="button"
+          class="control-btn"
+          title="Launch Grand Finale salvo"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 2v5" />
+            <path d="M12 17v5" />
+            <path d="M2 12h5" />
+            <path d="M17 12h5" />
+            <path d="m4.93 4.93 3.54 3.54" />
+            <path d="m15.54 15.54 3.53 3.53" />
+            <path d="m19.07 4.93-3.53 3.54" />
+            <path d="m8.47 15.54-3.54 3.53" />
+          </svg>
+          <span class="btn-label">Finale</span>
+        </button>
+
+        <button
+          id="btn-pace"
+          type="button"
+          class="control-btn"
+          aria-pressed="false"
+          title="Toggle show pace"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span class="btn-label" id="pace-label">Normal</span>
+        </button>
+
+        <button
+          id="btn-text"
+          type="button"
+          class="control-btn"
+          aria-expanded="false"
+          title="Launch custom text firework"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7V4h16v3" />
+            <path d="M9 20h6" />
+            <path d="M12 4v16" />
+          </svg>
+          <span class="btn-label">Text</span>
+        </button>
+
+        <button
+          id="btn-hide-ui"
+          type="button"
+          class="control-btn"
+          title="Hide UI (H)"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+            <circle cx="12" cy="12" r="2.8" />
+            <line x1="3" y1="3" x2="21" y2="21" />
+          </svg>
+          <span class="btn-label">Hide</span>
+        </button>
+      </nav>
+    </div>
+
+    <button
+      id="restore-ui-btn"
+      type="button"
+      title="Show controls (H)"
+      aria-label="Show controls"
+    >
+      Show UI
+    </button>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

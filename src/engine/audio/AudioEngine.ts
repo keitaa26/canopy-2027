@@ -1,5 +1,5 @@
-import type { BurstShape, ShellTier } from '../../types/fireworks';
-import { clamp, randomInt, randomRange } from '../../utils/math';
+import type { BurstShape, ShellTier, SpatialPos3D } from '../../types/fireworks';
+import { clamp, lerp, randomInt, randomRange } from '../../utils/math';
 
 interface WebkitWindow extends Window {
   webkitAudioContext?: typeof AudioContext;
@@ -29,6 +29,7 @@ export class AudioEngine {
   private lastCrackleMs = 0;
   private ambienceStarted = false;
   private cricketTimer = 2.8;
+  private listenerPos: SpatialPos3D = { x: 0, y: 3.2, z: 18 };
 
   public setOnStateChange(cb: (active: boolean) => void): void {
     this.onStateChange = cb;
@@ -125,6 +126,104 @@ export class AudioEngine {
       data[i] = Math.random() * 2 - 1;
     }
     return buffer;
+  }
+
+  public updateListener(pos: SpatialPos3D, forward: SpatialPos3D, up: SpatialPos3D): void {
+    this.listenerPos.x = pos.x;
+    this.listenerPos.y = pos.y;
+    this.listenerPos.z = pos.z;
+
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const listener = ctx.listener;
+    const now = ctx.currentTime;
+
+    try {
+      if (listener.positionX && listener.forwardX && listener.upX) {
+        listener.positionX.setValueAtTime(pos.x, now);
+        listener.positionY.setValueAtTime(pos.y, now);
+        listener.positionZ.setValueAtTime(pos.z, now);
+        listener.forwardX.setValueAtTime(forward.x, now);
+        listener.forwardY.setValueAtTime(forward.y, now);
+        listener.forwardZ.setValueAtTime(forward.z, now);
+        listener.upX.setValueAtTime(up.x, now);
+        listener.upY.setValueAtTime(up.y, now);
+        listener.upZ.setValueAtTime(up.z, now);
+      } else {
+        const legacy = listener as AudioListener & {
+          setPosition?: (x: number, y: number, z: number) => void;
+          setOrientation?: (
+            fx: number,
+            fy: number,
+            fz: number,
+            ux: number,
+            uy: number,
+            uz: number,
+          ) => void;
+        };
+        legacy.setPosition?.(pos.x, pos.y, pos.z);
+        legacy.setOrientation?.(forward.x, forward.y, forward.z, up.x, up.y, up.z);
+      }
+    } catch {
+      // Ignore AudioListener automation errors on restricted browsers.
+    }
+  }
+
+  /**
+   * Routes a sound through HRTF 3D spatialization + distance air-absorption lowpass
+   * when world coordinates are provided; falls back to stereo panning for 2D mode.
+   * Returns speed-of-sound propagation delay (seconds) in 3D mode, or 0 in 2D.
+   */
+  private connectSpatial(node: AudioNode, xNorm: number, worldPos?: SpatialPos3D): number {
+    const ctx = this.ctx;
+    const dest = this.compressor;
+    if (!ctx || !dest) return 0;
+
+    if (!worldPos || typeof ctx.createPanner !== 'function') {
+      this.connectWithPan(node, xNorm);
+      return 0;
+    }
+
+    const dx = worldPos.x - this.listenerPos.x;
+    const dy = worldPos.y - this.listenerPos.y;
+    const dz = worldPos.z - this.listenerPos.z;
+    const dist = Math.hypot(dx, dy, dz);
+
+    // Atmospheric air absorption: crisp high frequencies up close, softer rumble far away
+    const airT = clamp((dist - 22) / (120 - 22), 0, 1);
+    const cutoffHz = lerp(14000, 2400, airT);
+    const airFilter = ctx.createBiquadFilter();
+    airFilter.type = 'lowpass';
+    airFilter.frequency.setValueAtTime(cutoffHz, ctx.currentTime);
+
+    const panner = ctx.createPanner();
+    panner.panningModel = 'HRTF';
+    panner.distanceModel = 'inverse';
+    panner.refDistance = 24;
+    panner.maxDistance = 180;
+    panner.rolloffFactor = 0.8;
+
+    try {
+      if (panner.positionX) {
+        panner.positionX.setValueAtTime(worldPos.x, ctx.currentTime);
+        panner.positionY.setValueAtTime(worldPos.y, ctx.currentTime);
+        panner.positionZ.setValueAtTime(worldPos.z, ctx.currentTime);
+      } else {
+        const legacy = panner as PannerNode & {
+          setPosition?: (x: number, y: number, z: number) => void;
+        };
+        legacy.setPosition?.(worldPos.x, worldPos.y, worldPos.z);
+      }
+    } catch {
+      this.connectWithPan(node, xNorm);
+      return 0;
+    }
+
+    node.connect(airFilter);
+    airFilter.connect(panner);
+    panner.connect(dest);
+
+    return clamp(dist / 343, 0.04, 0.42);
   }
 
   private connectWithPan(node: AudioNode, xNorm: number): void {
@@ -235,7 +334,7 @@ export class AudioEngine {
     this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.72, now, 0.035);
   }
 
-  public playLaunch(tier: ShellTier, xNorm: number): void {
+  public playLaunch(tier: ShellTier, xNorm: number, worldPos?: SpatialPos3D): void {
     if (!this.isActive() || !this.ctx || !this.noiseBuffer) return;
 
     const nowMs = performance.now();
@@ -268,13 +367,18 @@ export class AudioEngine {
 
     source.connect(filter);
     filter.connect(gain);
-    this.connectWithPan(gain, xNorm);
+    this.connectSpatial(gain, xNorm, worldPos);
 
     const offset = randomRange(0, Math.max(0.1, this.noiseBuffer.duration - duration - 0.05));
     source.start(now, offset, duration + 0.02);
   }
 
-  public playBurst(tier: ShellTier, shape: BurstShape, xNorm: number): void {
+  public playBurst(
+    tier: ShellTier,
+    shape: BurstShape,
+    xNorm: number,
+    worldPos?: SpatialPos3D,
+  ): void {
     if (!this.isActive() || !this.ctx || !this.noiseBuffer) return;
 
     const nowMs = performance.now();
@@ -282,9 +386,17 @@ export class AudioEngine {
     this.lastBurstMs = nowMs;
 
     const ctx = this.ctx;
-    // Acoustic distance delay: subtle realistic lag between flash and thump
-    const delaySec =
+    // Acoustic distance delay: true speed-of-sound lag in 3D or subtle tier delay in 2D
+    const fallbackDelay =
       tier === 'mega' ? 0.21 : tier === 'large' ? 0.18 : tier === 'medium' ? 0.125 : 0.085;
+    const dist3D = worldPos
+      ? Math.hypot(
+          worldPos.x - this.listenerPos.x,
+          worldPos.y - this.listenerPos.y,
+          worldPos.z - this.listenerPos.z,
+        )
+      : 0;
+    const delaySec = worldPos ? clamp(dist3D / 343, 0.04, 0.42) : fallbackDelay;
     const start = ctx.currentTime + delaySec;
 
     // 1. Sub/bass sine punch
@@ -307,7 +419,7 @@ export class AudioEngine {
     oscGain.gain.exponentialRampToValueAtTime(0.0001, start + boomDur);
 
     osc.connect(oscGain);
-    this.connectWithPan(oscGain, xNorm);
+    this.connectSpatial(oscGain, xNorm, worldPos);
     osc.start(start);
     osc.stop(start + boomDur + 0.03);
 
@@ -334,14 +446,14 @@ export class AudioEngine {
 
     noise.connect(lp);
     lp.connect(noiseGain);
-    this.connectWithPan(noiseGain, xNorm);
+    this.connectSpatial(noiseGain, xNorm, worldPos);
 
     const offset = randomRange(0, Math.max(0.1, this.noiseBuffer.duration - noiseDur - 0.05));
     noise.start(start, offset, noiseDur + 0.03);
 
     // Add shimmering crackle tail for mega detonations, willows, waterfalls, palms, and text shells
     if (tier === 'mega') {
-      this.scheduleCrackleCluster(start + 0.24, tier, xNorm, 0.85);
+      this.scheduleCrackleCluster(start + 0.24, tier, xNorm, 0.85, worldPos);
     } else if (
       shape === 'willow' ||
       shape === 'waterfall' ||
@@ -349,7 +461,7 @@ export class AudioEngine {
       shape === 'customText' ||
       shape === 'palm'
     ) {
-      this.scheduleCrackleCluster(start + 0.22, tier, xNorm, 0.55);
+      this.scheduleCrackleCluster(start + 0.22, tier, xNorm, 0.55, worldPos);
     }
   }
 
@@ -455,14 +567,14 @@ export class AudioEngine {
     }
   }
 
-  public playCrackle(tier: ShellTier, xNorm: number): void {
+  public playCrackle(tier: ShellTier, xNorm: number, worldPos?: SpatialPos3D): void {
     if (!this.isActive() || !this.ctx || !this.noiseBuffer) return;
 
     const nowMs = performance.now();
     if (nowMs - this.lastCrackleMs < 110) return;
     this.lastCrackleMs = nowMs;
 
-    this.scheduleCrackleCluster(this.ctx.currentTime + 0.04, tier, xNorm, 1.0);
+    this.scheduleCrackleCluster(this.ctx.currentTime + 0.04, tier, xNorm, 1.0, worldPos);
   }
 
   private scheduleCrackleCluster(
@@ -470,6 +582,7 @@ export class AudioEngine {
     tier: ShellTier,
     xNorm: number,
     gainScale: number,
+    worldPos?: SpatialPos3D,
   ): void {
     if (!this.ctx || !this.noiseBuffer) return;
     const ctx = this.ctx;
@@ -499,7 +612,15 @@ export class AudioEngine {
 
       src.connect(hp);
       hp.connect(gain);
-      this.connectWithPan(gain, clamp(xNorm + randomRange(-0.12, 0.12), 0, 1));
+      if (worldPos) {
+        this.connectSpatial(gain, xNorm, {
+          x: worldPos.x + randomRange(-3.5, 3.5),
+          y: worldPos.y + randomRange(-2.2, 2.2),
+          z: worldPos.z + randomRange(-2.5, 2.5),
+        });
+      } else {
+        this.connectWithPan(gain, clamp(xNorm + randomRange(-0.12, 0.12), 0, 1));
+      }
 
       const offset = randomRange(0, Math.max(0.1, this.noiseBuffer.duration - dur - 0.05));
       src.start(t, offset, dur + 0.01);

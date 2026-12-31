@@ -1,15 +1,19 @@
-import type { BurstShape, ShellTier } from '../types/fireworks';
+import type { BurstShape, IFireworkEmitter, ISkyInteractor, ShellTier } from '../types/fireworks';
 import type { SyncedFireworkPayload } from '../types/nobar';
 import { pickRandom } from '../utils/math';
 import { getNextVariedPalette } from '../utils/palettes';
 import type { AudioEngine } from '../engine/audio/AudioEngine';
-import type { FireworkEngine } from '../engine/fireworks/FireworkEngine';
 import type { ShowSequencer } from '../engine/fireworks/ShowSequencer';
-import type { SkyRenderer } from '../engine/scenery/SkyRenderer';
+
+export type RendererQualityMode = 'ultra' | 'balanced' | 'mobile' | '2d';
 
 export interface UIControllerHooks {
   isModalOpen: () => boolean;
   getGroundThresholdY: () => number;
+  isMeadowHit?: (clientX: number, clientY: number) => boolean;
+  resolveMeadowWalkX?: (clientX: number, clientY: number) => number | null;
+  getQualityMode?: () => RendererQualityMode;
+  onSelectQualityMode?: (mode: RendererQualityMode) => void;
   onLocalFirework: (payload: Omit<SyncedFireworkPayload, 'senderId' | 'nickname'>) => void;
   onMeadowWalk: (xNorm: number) => void;
 }
@@ -43,10 +47,10 @@ const SWIPE_MIN_DIST = 95;
 const SWIPE_MAX_MS = 550;
 
 export class UIController {
-  private readonly engine: FireworkEngine;
+  private readonly engine: IFireworkEmitter;
   private readonly sequencer: ShowSequencer;
   private readonly audio: AudioEngine;
-  private readonly sky: SkyRenderer;
+  private readonly sky: ISkyInteractor;
   private readonly hooks: UIControllerHooks;
 
   private readonly stage: HTMLElement;
@@ -66,6 +70,9 @@ export class UIController {
   private readonly textPopover: HTMLElement;
   private readonly customTextInput: HTMLInputElement;
   private readonly btnLaunchText: HTMLButtonElement;
+  private readonly btnQuality: HTMLButtonElement;
+  private readonly qualityLabel: HTMLElement;
+  private readonly qualityPopover: HTMLElement;
   private readonly btnHideUi: HTMLButtonElement;
   private readonly btnRestoreUi: HTMLButtonElement;
 
@@ -78,6 +85,7 @@ export class UIController {
   private swipePoints: Array<{ x: number; y: number }> = [];
   private chargeTimer: number | null = null;
   private isChargingHero = false;
+  private startedOnMeadow = false;
 
   private idleTimer: number | null = null;
   private hintTimer: number | null = null;
@@ -88,10 +96,10 @@ export class UIController {
   private hasMoveSample = false;
 
   constructor(
-    engine: FireworkEngine,
+    engine: IFireworkEmitter,
     sequencer: ShowSequencer,
     audio: AudioEngine,
-    sky: SkyRenderer,
+    sky: ISkyInteractor,
     hooks: UIControllerHooks,
   ) {
     this.engine = engine;
@@ -117,11 +125,15 @@ export class UIController {
     this.textPopover = this.requireElement('text-popover');
     this.customTextInput = this.requireElement<HTMLInputElement>('custom-text-input');
     this.btnLaunchText = this.requireElement<HTMLButtonElement>('btn-launch-text');
+    this.btnQuality = this.requireElement<HTMLButtonElement>('btn-quality');
+    this.qualityLabel = this.requireElement('quality-label');
+    this.qualityPopover = this.requireElement('quality-popover');
     this.btnHideUi = this.requireElement<HTMLButtonElement>('btn-hide-ui');
     this.btnRestoreUi = this.requireElement<HTMLButtonElement>('restore-ui-btn');
 
     this.audio.setOnStateChange((active) => this.updateSoundUI(active));
     this.updateSoundUI(this.audio.isActive());
+    this.syncQualityUI(this.hooks.getQualityMode?.() ?? 'ultra');
 
     this.bindEvents();
     this.resetIdleTimer();
@@ -148,6 +160,7 @@ export class UIController {
     this.toolbar.addEventListener('pointerenter', () => this.wakeToolbar());
 
     this.textPopover.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.qualityPopover.addEventListener('pointerdown', (e) => e.stopPropagation());
 
     this.btnSound.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -187,9 +200,31 @@ export class UIController {
 
     this.btnText.addEventListener('click', (e) => {
       e.stopPropagation();
+      this.setQualityPopoverOpen(false);
       const opening = this.textPopover.classList.contains('is-hidden');
       this.setTextPopoverOpen(opening);
       this.fadeHint();
+      this.resetIdleTimer();
+    });
+
+    this.btnQuality.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.setTextPopoverOpen(false);
+      const opening = this.qualityPopover.classList.contains('is-hidden');
+      this.setQualityPopoverOpen(opening);
+      this.fadeHint();
+      this.resetIdleTimer();
+    });
+
+    this.qualityPopover.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const target = (e.target as Element | null)?.closest('[data-quality-mode]');
+      if (!(target instanceof HTMLElement)) return;
+      const mode = target.dataset.qualityMode as RendererQualityMode | undefined;
+      if (!mode) return;
+      this.syncQualityUI(mode);
+      this.setQualityPopoverOpen(false);
+      this.hooks.onSelectQualityMode?.(mode);
       this.resetIdleTimer();
     });
 
@@ -210,6 +245,7 @@ export class UIController {
     this.btnHideUi.addEventListener('click', (e) => {
       e.stopPropagation();
       this.setTextPopoverOpen(false);
+      this.setQualityPopoverOpen(false);
       this.setUiHidden(true);
     });
 
@@ -230,6 +266,29 @@ export class UIController {
       window.setTimeout(() => this.customTextInput.focus(), 40);
     } else {
       this.customTextInput.blur();
+    }
+  }
+
+  private setQualityPopoverOpen(open: boolean): void {
+    this.qualityPopover.classList.toggle('is-hidden', !open);
+    this.btnQuality.setAttribute('aria-expanded', String(open));
+    this.btnQuality.classList.toggle('is-active', open);
+    if (open && this.hooks.getQualityMode) {
+      this.syncQualityUI(this.hooks.getQualityMode());
+    }
+  }
+
+  public syncQualityUI(mode: RendererQualityMode): void {
+    const labels: Record<RendererQualityMode, string> = {
+      ultra: '3D Ultra',
+      balanced: '3D Bal',
+      mobile: '3D Mob',
+      '2d': '2D',
+    };
+    this.qualityLabel.textContent = labels[mode];
+    const buttons = this.qualityPopover.querySelectorAll<HTMLElement>('[data-quality-mode]');
+    for (const btn of buttons) {
+      btn.classList.toggle('is-active', btn.dataset.qualityMode === mode);
     }
   }
 
@@ -275,6 +334,9 @@ export class UIController {
     if (!this.textPopover.classList.contains('is-hidden')) {
       this.setTextPopoverOpen(false);
     }
+    if (!this.qualityPopover.classList.contains('is-hidden')) {
+      this.setQualityPopoverOpen(false);
+    }
 
     this.wakeToolbar();
     this.fadeHint();
@@ -291,8 +353,11 @@ export class UIController {
     this.pointerY = e.clientY;
     this.swipePoints = [{ x: e.clientX, y: e.clientY }];
     this.isChargingHero = false;
+    this.startedOnMeadow = this.hooks.isMeadowHit
+      ? this.hooks.isMeadowHit(e.clientX, e.clientY)
+      : e.clientY >= this.hooks.getGroundThresholdY();
 
-    if (e.clientY >= this.hooks.getGroundThresholdY()) {
+    if (this.startedOnMeadow) {
       return; // Tapping the meadow walks the chibi avatar instead of charging a shell
     }
 
@@ -327,13 +392,21 @@ export class UIController {
     }
 
     const target = e.target as Element | null;
-    if (target && (this.toolbar.contains(target) || this.textPopover.contains(target))) {
+    if (
+      target &&
+      (this.toolbar.contains(target) ||
+        this.textPopover.contains(target) ||
+        this.qualityPopover.contains(target))
+    ) {
       this.hasMoveSample = false;
       return;
     }
 
     const nowMs = performance.now();
-    if (nowMs - this.lastSparkleMs >= 28 && e.clientY < this.hooks.getGroundThresholdY()) {
+    const overMeadow = this.hooks.isMeadowHit
+      ? this.hooks.isMeadowHit(e.clientX, e.clientY)
+      : e.clientY >= this.hooks.getGroundThresholdY();
+    if (nowMs - this.lastSparkleMs >= 28 && !overMeadow) {
       const vx = this.hasMoveSample ? (e.clientX - this.lastMoveX) * 14 : 0;
       const vy = this.hasMoveSample ? (e.clientY - this.lastMoveY) * 14 : 0;
       this.engine.spawnCursorSparkle(e.clientX, e.clientY, vx, vy);
@@ -354,14 +427,17 @@ export class UIController {
     const swipePath = this.swipePoints.slice();
     const x = e.clientX;
     const y = e.clientY;
-    const startedOnMeadow = this.pointerDownY >= this.hooks.getGroundThresholdY();
+    const startedOnMeadow = this.startedOnMeadow;
     const { width, height } = this.engine.getViewportSize();
 
     this.resetPointerState();
 
     // Tapping the foreground meadow walks/hops your chibi next to a friend!
     if (startedOnMeadow && !isSwipe) {
-      this.hooks.onMeadowWalk(Math.max(0.06, Math.min(0.94, x / Math.max(1, width))));
+      const walkX =
+        this.hooks.resolveMeadowWalkX?.(x, y) ??
+        Math.max(0.06, Math.min(0.94, x / Math.max(1, width)));
+      this.hooks.onMeadowWalk(walkX);
       if (Math.random() < 0.4) {
         this.sky.releaseLantern(x);
       }
@@ -442,9 +518,14 @@ export class UIController {
     if (this.hooks.isModalOpen()) return;
     if (e.key === 'h' || e.key === 'H') {
       this.setTextPopoverOpen(false);
+      this.setQualityPopoverOpen(false);
       this.setUiHidden(!document.body.classList.contains('ui-hidden'));
-    } else if (e.key === 'Escape' && document.body.classList.contains('ui-hidden')) {
-      this.setUiHidden(false);
+    } else if (e.key === 'Escape') {
+      if (!this.qualityPopover.classList.contains('is-hidden')) {
+        this.setQualityPopoverOpen(false);
+      } else if (document.body.classList.contains('ui-hidden')) {
+        this.setUiHidden(false);
+      }
     }
   };
 
@@ -463,6 +544,7 @@ export class UIController {
   private resetPointerState(): void {
     this.activePointerId = null;
     this.isChargingHero = false;
+    this.startedOnMeadow = false;
     this.swipePoints = [];
     this.clearChargeTimer();
     this.chargeRing.classList.remove('is-charging');

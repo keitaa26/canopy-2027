@@ -1,7 +1,7 @@
 import type {
-  BurstEvent,
   BurstShape,
   CameraShake,
+  FireworkCallbacks,
   FireworkPalette,
   LaunchOptions,
   LightSource,
@@ -9,6 +9,7 @@ import type {
   Rocket,
   ShellTier,
 } from '../../types/fireworks';
+export type { FireworkCallbacks };
 import { clamp, pickRandom, randomRange } from '../../utils/math';
 import { getNextVariedPalette, RAINBOW_HUES, sampleParticleColor } from '../../utils/palettes';
 import { spawnBurstPattern, spawnCrossetteSplit, TIER_CONFIG } from './BurstPatterns';
@@ -47,12 +48,6 @@ interface SmokePuff {
   age: number;
   life: number;
   alpha: number;
-}
-
-export interface FireworkCallbacks {
-  onLaunch?: (tier: ShellTier, xNorm: number) => void;
-  onBurst?: (event: BurstEvent, xNorm: number) => void;
-  onCrackle?: (tier: ShellTier, xNorm: number) => void;
 }
 
 const DEFAULT_SHAPES: readonly BurstShape[] = [

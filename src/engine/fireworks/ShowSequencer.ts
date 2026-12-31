@@ -1,11 +1,16 @@
-import type { BurstShape, ShellTier, ShowPace, ShowPhase } from '../../types/fireworks';
+import type {
+  BurstShape,
+  IFireworkEmitter,
+  ShellTier,
+  ShowPace,
+  ShowPhase,
+} from '../../types/fireworks';
 import { pickRandom, randomRange } from '../../utils/math';
 import {
   getContrastingPalette,
   getNextVariedPalette,
   GOLD_PALETTE,
 } from '../../utils/palettes';
-import type { FireworkEngine } from './FireworkEngine';
 
 const ALL_SHAPES: readonly BurstShape[] = [
   'peony',
@@ -44,7 +49,7 @@ interface QueuedLaunch {
 }
 
 export class ShowSequencer {
-  private readonly engine: FireworkEngine;
+  private readonly engine: IFireworkEmitter;
   private pace: ShowPace = 'normal';
   private phase: ShowPhase = 'prelude';
 
@@ -62,7 +67,7 @@ export class ShowSequencer {
   private lastShape: BurstShape | null = null;
   private queuedLaunches: QueuedLaunch[] = [];
 
-  constructor(engine: FireworkEngine) {
+  constructor(engine: IFireworkEmitter) {
     this.engine = engine;
     // Gentle atmospheric background while user creates their chibi avatar
     this.enterPhase('prelude', 12);

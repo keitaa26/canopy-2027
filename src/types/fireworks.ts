@@ -134,3 +134,38 @@ export interface BurstEvent {
   shape: BurstShape;
   palette: FireworkPalette;
 }
+
+export interface SpatialPos3D {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface FireworkCallbacks {
+  onLaunch?: (tier: ShellTier, xNorm: number, worldPos?: SpatialPos3D) => void;
+  onBurst?: (event: BurstEvent, xNorm: number, worldPos?: SpatialPos3D) => void;
+  onCrackle?: (tier: ShellTier, xNorm: number, worldPos?: SpatialPos3D) => void;
+}
+
+export interface FireworkLight3D {
+  x: number;
+  y: number;
+  z: number;
+  color: RGB;
+  intensity: number;
+  radius: number;
+}
+
+export interface IFireworkEmitter {
+  launch(options?: LaunchOptions): void;
+  launchFanSalvo(count?: number, reverse?: boolean): void;
+  launchSwipeBarrage(points: Array<{ x: number; y: number }>): void;
+  spawnCursorSparkle(x: number, y: number, vx: number, vy: number): void;
+  spawnTapRipple(x: number, y: number): void;
+  getViewportSize(): { width: number; height: number };
+}
+
+export interface ISkyInteractor {
+  releaseLantern(x: number): void;
+  pulseNearbyLanterns(x: number, y: number): void;
+}

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#030612" />
+    <title>Canopy 2027 — Virtual Nobar Kembang Api</title>
+    <script type="module" crossorigin src="./assets/index-D0tSBP06.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-pyTQNwhL.css">
+  </head>
+  <body>
+    <main id="stage" aria-label="Interactive New Year 2027 fireworks canopy watch party">
+      <canvas id="webgl-canvas" class="is-hidden"></canvas>
+      <canvas id="sky-canvas"></canvas>
+      <canvas id="fireworks-canvas"></canvas>
+      <canvas id="canopy-canvas"></canvas>
+      <canvas id="avatar-canvas"></canvas>
+      <div id="avatar-3d-overlay" class="is-hidden" aria-hidden="true"></div>
+      <div id="charge-ring" aria-hidden="true"></div>
+    </main>
+
+    <div id="ui-overlay">
+      <!-- Top-Left Room HUD -->
+      <header id="room-hud" class="is-hidden" aria-label="Room information">
+        <div class="room-pill">
+          <span id="conn-dot" class="conn-dot is-local" aria-hidden="true"></span>
+          <span id="room-label" class="room-label">Publik</span>
+          <span class="room-divider" aria-hidden="true">·</span>
+          <span id="online-count" class="online-count">1 online</span>
+        </div>
+        <div class="room-actions">
+          <button
+            id="btn-copy-invite"
+            type="button"
+            class="hud-btn"
+            title="Salin link undangan room"
+          >
+            Salin Link
+          </button>
+          <button
+            id="btn-edit-avatar"
+            type="button"
+            class="hud-btn"
+            title="Edit karakter chibi"
+          >
+            Avatar
+          </button>
+          <button
+            id="btn-switch-room"
+            type="button"
+            class="hud-btn"
+            title="Ganti room nobar"
+          >
+            Room
+          </button>
+        </div>
+      </header>
+
+      <p id="launch-hint" class="is-faded" aria-hidden="true">
+        Tap langit · Geser salvo · Tahan MEGA · Tap rumput untuk pindah
+      </p>
+
+      <!-- Bottom-Left Chat All Panel (Isolated per room) -->
+      <section id="chat-panel" class="is-hidden" aria-label="Chat semua peserta room">
+        <button
+          id="btn-chat-toggle"
+          type="button"
+          class="chat-toggle-btn"
+          aria-expanded="false"
+        >
+          <span>Chat Room</span>
+          <span id="chat-unread" class="chat-unread is-hidden">0</span>
+        </button>
+
+        <div id="chat-body" class="chat-body">
+          <div id="chat-header" class="chat-header">
+            <span id="chat-room-title">Chat All · Publik</span>
+            <button id="btn-chat-close" type="button" class="chat-close-btn" aria-label="Tutup chat">
+              ✕
+            </button>
+          </div>
+          <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+          <div id="emote-bar" class="emote-bar" aria-label="Emote cepat"></div>
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input
+              id="chat-input"
+              type="text"
+              maxlength="180"
+              placeholder="Ngobrol bareng room ini..."
+              aria-label="Ketik pesan chat"
+            />
+            <button id="btn-chat-send" type="submit">Kirim</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Quality & Renderer Selector Popover -->
+      <div id="quality-popover" class="is-hidden" role="dialog" aria-label="Pilih kualitas grafis">
+        <button type="button" class="quality-opt-btn" data-quality-mode="ultra">Ultra 3D</button>
+        <button type="button" class="quality-opt-btn" data-quality-mode="balanced">Balanced 3D</button>
+        <button type="button" class="quality-opt-btn" data-quality-mode="mobile">Mobile 3D</button>
+        <button type="button" class="quality-opt-btn" data-quality-mode="2d">2D Klasik</button>
+      </div>
+
+      <!-- Custom Sky Text Popover -->
+      <div id="text-popover" class="is-hidden" role="dialog" aria-label="Launch custom text firework">
+        <input
+          id="custom-text-input"
+          type="text"
+          maxlength="18"
+          placeholder="Tulis di langit..."
+          autocomplete="off"
+          aria-label="Custom sky message"
+        />
+        <button id="btn-launch-text" type="button">Launch</button>
+      </div>
+
+      <!-- Bottom-Right Controls Toolbar -->
+      <nav id="toolbar" class="is-hidden" aria-label="Fireworks controls">
+        <button
+          id="btn-sound"
+          type="button"
+          class="control-btn"
+          aria-pressed="false"
+          title="Toggle sound"
+        >
+          <svg
+            id="icon-sound-off"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <svg
+            id="icon-sound-on"
+            class="is-hidden"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span class="btn-label" id="sound-label">Muted</span>
+        </button>
+
+        <button
+          id="btn-finale"
+          type="button"
+          class="control-btn"
+          title="Launch Grand Finale salvo"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 2v5" />
+            <path d="M12 17v5" />
+            <path d="M2 12h5" />
+            <path d="M17 12h5" />
+            <path d="m4.93 4.93 3.54 3.54" />
+            <path d="m15.54 15.54 3.53 3.53" />
+            <path d="m19.07 4.93-3.53 3.54" />
+            <path d="m8.47 15.54-3.54 3.53" />
+          </svg>
+          <span class="btn-label">Finale</span>
+        </button>
+
+        <button
+          id="btn-pace"
+          type="button"
+          class="control-btn"
+          aria-pressed="false"
+          title="Toggle show pace"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span class="btn-label" id="pace-label">Normal</span>
+        </button>
+
+        <button
+          id="btn-text"
+          type="button"
+          class="control-btn"
+          aria-expanded="false"
+          title="Launch custom text firework"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7V4h16v3" />
+            <path d="M9 20h6" />
+            <path d="M12 4v16" />
+          </svg>
+          <span class="btn-label">Text</span>
+        </button>
+
+        <button
+          id="btn-quality"
+          type="button"
+          class="control-btn"
+          aria-expanded="false"
+          title="Kualitas grafis & mode renderer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3 21 8l-9 5-9-5 9-5Z" />
+            <path d="m3 12 9 5 9-5" />
+            <path d="m3 16 9 5 9-5" />
+          </svg>
+          <span class="btn-label" id="quality-label">3D</span>
+        </button>
+
+        <button
+          id="btn-hide-ui"
+          type="button"
+          class="control-btn"
+          title="Hide UI (H)"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+            <circle cx="12" cy="12" r="2.8" />
+            <line x1="3" y1="3" x2="21" y2="21" />
+          </svg>
+          <span class="btn-label">Hide</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- First-Visit Character Creator & Room Lobby Modal -->
+    <div id="nobar-modal" class="nobar-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="nobar-card">
+        <div class="modal-head">
+          <div>
+            <p class="modal-kicker">CANOPY 2027 · VIRTUAL NOBAR</p>
+            <h1 id="modal-title" class="modal-title">Buat Karakter Chibi</h1>
+          </div>
+          <button id="btn-modal-close" type="button" class="modal-close-btn is-hidden" aria-label="Tutup">
+            ✕
+          </button>
+        </div>
+
+        <div class="creator-layout">
+          <div class="preview-column">
+            <div class="preview-stage">
+              <canvas id="avatar-preview-canvas" width="220" height="220"></canvas>
+            </div>
+            <label class="field-label" for="nickname-input">Nickname</label>
+            <input
+              id="nickname-input"
+              class="text-input"
+              type="text"
+              maxlength="16"
+              placeholder="Namamu..."
+              autocomplete="off"
+            />
+            <div class="gender-row" role="group" aria-label="Pilih gender avatar">
+              <button id="btn-gender-male" type="button" class="seg-btn is-active">Cowok</button>
+              <button id="btn-gender-female" type="button" class="seg-btn">Cewek</button>
+            </div>
+          </div>
+
+          <div class="options-column">
+            <div class="opt-group">
+              <span class="field-label">Warna Kulit</span>
+              <div id="skin-swatches" class="swatch-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Warna Mata</span>
+              <div id="eye-swatches" class="swatch-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Gaya Rambut</span>
+              <div id="hair-styles" class="pill-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Warna Rambut</span>
+              <div id="hair-swatches" class="swatch-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Outfit Bawaan</span>
+              <div id="outfit-list" class="pill-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Aksesori</span>
+              <div id="accessory-list" class="pill-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Selection Section -->
+        <div id="room-section" class="room-section">
+          <div class="room-btn-grid">
+            <button id="btn-join-public" type="button" class="primary-btn">
+              Masuk Room Publik
+            </button>
+            <button id="btn-create-private" type="button" class="secondary-btn">
+              Buat Room Privat
+            </button>
+          </div>
+          <div class="private-join-row">
+            <input
+              id="room-code-input"
+              class="text-input room-code-input"
+              type="text"
+              maxlength="12"
+              placeholder="ID Room (mis. NY27-4K8M)"
+              autocomplete="off"
+            />
+            <button id="btn-join-private" type="button" class="secondary-btn">
+              Gabung
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Avatar Only Save Button -->
+        <div id="save-avatar-section" class="save-avatar-section is-hidden">
+          <button id="btn-save-avatar" type="button" class="primary-btn">
+            Simpan Karakter
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+    <button
+      id="restore-ui-btn"
+      type="button"
+      title="Show controls (H)"
+      aria-label="Show controls"
+    >
+      Show UI
+    </button>
+
+  </body>
+</html>

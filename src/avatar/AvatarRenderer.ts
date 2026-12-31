@@ -53,6 +53,7 @@ function drawOutfitBody(
   ctx: CanvasRenderingContext2D,
   outfit: OutfitOption,
   isFemale: boolean,
+  skinTone: string,
 ): void {
   const torsoTop = -44;
   const torsoW = isFemale ? 30 : 32;
@@ -60,7 +61,7 @@ function drawOutfitBody(
   const halfW = torsoW * 0.5;
 
   // Base torso shape
-  ctx.fillStyle = outfit.primary;
+  ctx.fillStyle = outfit.style === 'noir-gala' && isFemale ? skinTone : outfit.primary;
   ctx.beginPath();
   ctx.moveTo(-halfW + 4, torsoTop);
   ctx.lineTo(halfW - 4, torsoTop);
@@ -72,6 +73,289 @@ function drawOutfitBody(
 
   // Outfit-specific details
   switch (outfit.style) {
+    case 'cobalt-street': {
+      if (!isFemale) {
+        // Male: Open royal-cobalt zip jacket over cream plaid shirt + dusty-blue striped tie
+        ctx.fillStyle = outfit.secondary;
+        drawRoundedRect(ctx, -6.5, torsoTop + 1, 13, torsoH - 1, 2);
+        ctx.fill();
+
+        // Subtle plaid grid on inner shirt
+        ctx.strokeStyle = 'rgba(130, 128, 120, 0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        for (let gx = -3.5; gx <= 3.5; gx += 3.5) {
+          ctx.moveTo(gx, torsoTop + 1);
+          ctx.lineTo(gx, torsoTop + torsoH - 1);
+        }
+        for (let gy = torsoTop + 6; gy < torsoTop + torsoH - 1; gy += 5) {
+          ctx.moveTo(-6, gy);
+          ctx.lineTo(6, gy);
+        }
+        ctx.stroke();
+
+        // Jacket collar lapels
+        ctx.fillStyle = '#2356a2';
+        ctx.beginPath();
+        ctx.moveTo(-6.5, torsoTop);
+        ctx.lineTo(-14, torsoTop + 3);
+        ctx.lineTo(-8, torsoTop + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(6.5, torsoTop);
+        ctx.lineTo(14, torsoTop + 3);
+        ctx.lineTo(8, torsoTop + 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ribbed jacket bottom hem
+        ctx.fillStyle = '#123466';
+        ctx.fillRect(-halfW - 1, torsoTop + torsoH - 5, halfW - 5, 5);
+        ctx.fillRect(6, torsoTop + torsoH - 5, halfW - 5, 5);
+
+        // Dusty-blue striped tie
+        ctx.fillStyle = outfit.accent;
+        ctx.beginPath();
+        ctx.moveTo(-2.5, torsoTop + 2);
+        ctx.lineTo(2.5, torsoTop + 2);
+        ctx.lineTo(3.6, torsoTop + 21);
+        ctx.lineTo(0, torsoTop + 25.5);
+        ctx.lineTo(-3.6, torsoTop + 21);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = outfit.trim;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-2.2, torsoTop + 8);
+        ctx.lineTo(2.6, torsoTop + 10.5);
+        ctx.moveTo(-2.6, torsoTop + 14);
+        ctx.lineTo(3, torsoTop + 16.5);
+        ctx.stroke();
+      } else {
+        // Female: Fitted cobalt off-shoulder top with light-blue neckline trim + choker tie
+        ctx.fillStyle = skinTone;
+        ctx.beginPath();
+        ctx.moveTo(-12, torsoTop);
+        ctx.lineTo(12, torsoTop);
+        ctx.lineTo(10, torsoTop + 6);
+        ctx.lineTo(-10, torsoTop + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = outfit.secondary;
+        drawRoundedRect(ctx, -14, torsoTop + 4, 28, 3.2, 1.5);
+        ctx.fill();
+
+        // Choker collar + dusty-blue striped tie
+        ctx.fillStyle = '#163d78';
+        ctx.fillRect(-7, torsoTop - 1.5, 14, 3);
+        ctx.fillStyle = outfit.accent;
+        ctx.beginPath();
+        ctx.moveTo(-2, torsoTop + 1.5);
+        ctx.lineTo(2, torsoTop + 1.5);
+        ctx.lineTo(3, torsoTop + 19);
+        ctx.lineTo(0, torsoTop + 23);
+        ctx.lineTo(-3, torsoTop + 19);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = outfit.trim;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-2, torsoTop + 8);
+        ctx.lineTo(2.2, torsoTop + 10.5);
+        ctx.moveTo(-2.4, torsoTop + 14);
+        ctx.lineTo(2.6, torsoTop + 16.5);
+        ctx.stroke();
+      }
+
+      // Signature waist silver star chain + navy paisley bandana on side
+      ctx.strokeStyle = '#dde6f5';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-12, torsoTop + torsoH - 1);
+      ctx.quadraticCurveTo(-7, torsoTop + torsoH + 9, -4, torsoTop + torsoH + 1);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-8.5, torsoTop + torsoH + 7, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draped bandana handkerchief at hip
+      ctx.fillStyle = '#132440';
+      ctx.beginPath();
+      ctx.moveTo(6, torsoTop + torsoH - 1);
+      ctx.lineTo(15, torsoTop + torsoH - 1);
+      ctx.lineTo(13, torsoTop + torsoH + 11);
+      ctx.lineTo(8, torsoTop + torsoH + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(220, 232, 250, 0.7)';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      break;
+    }
+
+    case 'charcoal-denim': {
+      if (!isFemale) {
+        // Male: Open charcoal denim jacket over crisp white tee + pocket + silver chain
+        ctx.fillStyle = outfit.secondary;
+        drawRoundedRect(ctx, -7, torsoTop + 1, 14, torsoH - 1, 2);
+        ctx.fill();
+
+        // Denim collar + chest pocket + buttons
+        ctx.fillStyle = outfit.trim;
+        ctx.beginPath();
+        ctx.moveTo(-7, torsoTop);
+        ctx.lineTo(-14, torsoTop + 3.5);
+        ctx.lineTo(-8.5, torsoTop + 8.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(7, torsoTop);
+        ctx.lineTo(14, torsoTop + 3.5);
+        ctx.lineTo(8.5, torsoTop + 8.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(200, 207, 217, 0.4)';
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(8.5, torsoTop + 10, 5.5, 5.5);
+
+        ctx.fillStyle = outfit.accent;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.arc(-8, torsoTop + 12 + i * 5.8, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Silver pendant necklace
+        ctx.strokeStyle = outfit.accent;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, torsoTop + 1, 4.5, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+        ctx.fillStyle = '#e6ecf5';
+        ctx.fillRect(-1.2, torsoTop + 5.5, 2.4, 3);
+
+        // Wallet chain draped at side
+        ctx.strokeStyle = '#d4dce8';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(6, torsoTop + torsoH - 1);
+        ctx.quadraticCurveTo(11, torsoTop + torsoH + 8, 15, torsoTop + torsoH);
+        ctx.stroke();
+      } else {
+        // Female: Cropped washed charcoal denim jacket over white crop tank + high-waisted jeans
+        ctx.fillStyle = outfit.secondary;
+        ctx.fillRect(-7, torsoTop + 1, 14, 18);
+
+        // Subtle midriff line + high-waist denim band
+        ctx.fillStyle = skinTone;
+        ctx.fillRect(-7, torsoTop + 19, 14, 4.5);
+        ctx.fillStyle = outfit.pantsColor ?? '#22252b';
+        ctx.fillRect(-halfW - 1, torsoTop + 23.5, torsoW + 2, 6);
+        ctx.fillStyle = outfit.accent;
+        ctx.beginPath();
+        ctx.arc(0, torsoTop + 25.8, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cropped jacket collar flaps
+        ctx.fillStyle = outfit.trim;
+        ctx.beginPath();
+        ctx.moveTo(-7, torsoTop);
+        ctx.lineTo(-13, torsoTop + 3);
+        ctx.lineTo(-8, torsoTop + 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(7, torsoTop);
+        ctx.lineTo(13, torsoTop + 3);
+        ctx.lineTo(8, torsoTop + 8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Delicate layered silver necklace
+        ctx.strokeStyle = '#dce4ef';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(0, torsoTop + 1, 4.8, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      }
+      break;
+    }
+
+    case 'noir-gala': {
+      if (!isFemale) {
+        // Male: Tailored slate-grey blazer over black turtleneck + white pocket square
+        ctx.fillStyle = outfit.secondary;
+        ctx.beginPath();
+        ctx.moveTo(-6, torsoTop);
+        ctx.lineTo(6, torsoTop);
+        ctx.lineTo(4.5, torsoTop + torsoH);
+        ctx.lineTo(-4.5, torsoTop + torsoH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp turtleneck collar
+        drawRoundedRect(ctx, -6.5, torsoTop - 3, 13, 6, 2.5);
+        ctx.fill();
+
+        // Suit notched lapels
+        ctx.fillStyle = outfit.trim;
+        ctx.beginPath();
+        ctx.moveTo(-6, torsoTop);
+        ctx.lineTo(-13, torsoTop + 4);
+        ctx.lineTo(-5.5, torsoTop + 17);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(6, torsoTop);
+        ctx.lineTo(13, torsoTop + 4);
+        ctx.lineTo(5.5, torsoTop + 17);
+        ctx.closePath();
+        ctx.fill();
+
+        // White pocket square
+        ctx.fillStyle = outfit.accent;
+        ctx.fillRect(6.5, torsoTop + 10.5, 6, 2.2);
+
+        // Blazer button
+        ctx.fillStyle = '#1d1f26';
+        ctx.beginPath();
+        ctx.arc(0, torsoTop + 20, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Female: Cold-shoulder sheer black halter blouse over bandeau + gold belt buckle
+        // Solid inner bandeau
+        ctx.fillStyle = '#11131a';
+        drawRoundedRect(ctx, -11, torsoTop + 11, 22, 9, 2.5);
+        ctx.fill();
+
+        // Sheer gathered halter fabric draping from neck
+        ctx.fillStyle = 'rgba(18, 20, 28, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(-5.5, torsoTop - 2);
+        ctx.lineTo(5.5, torsoTop - 2);
+        ctx.lineTo(14, torsoTop + 24);
+        ctx.lineTo(-14, torsoTop + 24);
+        ctx.closePath();
+        ctx.fill();
+
+        // Halter neckband
+        ctx.fillStyle = '#12141c';
+        drawRoundedRect(ctx, -7, torsoTop - 3, 14, 5, 2.2);
+        ctx.fill();
+
+        // High-waisted sleek black pants waistband + gold buckle
+        ctx.fillStyle = outfit.pantsColor ?? '#14161d';
+        ctx.fillRect(-halfW - 1, torsoTop + 22, torsoW + 2, 8);
+        ctx.fillStyle = outfit.accent;
+        drawRoundedRect(ctx, -3.2, torsoTop + 22.8, 6.4, 3.6, 1);
+        ctx.fill();
+      }
+      break;
+    }
+
     case 'hoodie': {
       // Soft collar hood rim + kangaroo pocket + drawstrings
       ctx.fillStyle = outfit.secondary;
@@ -419,6 +703,87 @@ function drawAccessory(
   timeSec: number,
 ): void {
   switch (accessoryId) {
+    case 'beanie-goggles': {
+      // Dark navy cuffed knit beanie with sleek retro sunglasses resting on the brim
+      ctx.fillStyle = '#203b66';
+      ctx.beginPath();
+      ctx.arc(0, -76, 22.8, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#182f54';
+      drawRoundedRect(ctx, -23.8, -79.5, 47.6, 9, 4);
+      ctx.fill();
+      // Sunglasses strap + twin dark lenses
+      ctx.strokeStyle = '#101520';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-22.5, -76);
+      ctx.lineTo(22.5, -76);
+      ctx.stroke();
+      ctx.fillStyle = '#0f1726';
+      ctx.strokeStyle = '#cdd6e6';
+      ctx.lineWidth = 1.6;
+      drawRoundedRect(ctx, -15, -80.5, 13, 8.2, 3.8);
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedRect(ctx, 2, -80.5, 13, 8.2, 3.8);
+      ctx.fill();
+      ctx.stroke();
+      // Lens gloss
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-12, -78.2);
+      ctx.lineTo(-7, -78.2);
+      ctx.moveTo(5, -78.2);
+      ctx.lineTo(10, -78.2);
+      ctx.stroke();
+      break;
+    }
+    case 'star-beanie': {
+      // Navy cuffed knit beanie with light-blue star/bolt emblem
+      ctx.fillStyle = '#233e69';
+      ctx.beginPath();
+      ctx.arc(0, -76, 22.8, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1b3154';
+      drawRoundedRect(ctx, -23.8, -79.5, 47.6, 9, 4);
+      ctx.fill();
+      // Light-blue stylized star patch
+      ctx.save();
+      ctx.translate(-3, -86);
+      ctx.fillStyle = '#9bb6db';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 7.2 : 3.2;
+        const a = -Math.PI * 0.5 + (i / 10) * Math.PI * 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      // Small woven patch tag
+      ctx.fillStyle = '#cfc5b6';
+      ctx.fillRect(6, -77.5, 8.5, 4.2);
+      break;
+    }
+    case 'gold-earrings': {
+      // Elegant dangling gold flower earrings framing both cheeks
+      for (const ex of [-22, 22]) {
+        const sway = Math.sin(timeSec * 2.4 + ex) * 1.1;
+        ctx.fillStyle = '#e8c166';
+        ctx.beginPath();
+        ctx.arc(ex + sway, -56, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe9a8';
+        ctx.beginPath();
+        ctx.arc(ex + sway, -56, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
     case 'beanie': {
       ctx.fillStyle = '#c84b5c';
       ctx.beginPath();
@@ -569,19 +934,30 @@ export function drawChibiAvatar(
     ctx.scale(-1, 1);
   }
 
-  // Cute short chibi legs & shoes
+  // Cute short chibi legs & shoes (wide baggy denim option for photo-referenced outfits)
   const legSwing = state.isMoving ? Math.sin(timeSec * 14) * 5 : 0;
-  ctx.fillStyle = '#25283a';
-  drawRoundedRect(ctx, -10, -17 + legSwing * 0.25, 8.5, 13, 4);
+  const isBaggy = Boolean(outfit.baggyPants);
+  const legW = isBaggy ? 12.2 : 8.5;
+  ctx.fillStyle = outfit.pantsColor ?? '#25283a';
+  drawRoundedRect(ctx, isBaggy ? -13.2 : -10, -17 + legSwing * 0.25, legW, 13.5, isBaggy ? 5 : 4);
   ctx.fill();
-  drawRoundedRect(ctx, 1.5, -17 - legSwing * 0.25, 8.5, 13, 4);
+  drawRoundedRect(ctx, isBaggy ? 1 : 1.5, -17 - legSwing * 0.25, legW, 13.5, isBaggy ? 5 : 4);
   ctx.fill();
 
-  ctx.fillStyle = isFemale ? '#5a3a3d' : '#1b1e2e';
-  drawRoundedRect(ctx, -12, -7 + legSwing * 0.25, 11.5, 7, 3.5);
+  const shoeMain = outfit.shoePrimary ?? (isFemale ? '#5a3a3d' : '#1b1e2e');
+  const shoeTrim = outfit.shoeSecondary;
+  ctx.fillStyle = shoeMain;
+  drawRoundedRect(ctx, -12.5, -7 + legSwing * 0.25, 12, 7, 3.5);
   ctx.fill();
-  drawRoundedRect(ctx, 0.5, -7 - legSwing * 0.25, 11.5, 7, 3.5);
+  drawRoundedRect(ctx, 0.5, -7 - legSwing * 0.25, 12, 7, 3.5);
   ctx.fill();
+  if (shoeTrim) {
+    ctx.fillStyle = shoeTrim;
+    drawRoundedRect(ctx, -11.5, -2.8 + legSwing * 0.25, 10, 2.4, 1.2);
+    ctx.fill();
+    drawRoundedRect(ctx, 1.5, -2.8 - legSwing * 0.25, 10, 2.4, 1.2);
+    ctx.fill();
+  }
 
   // Upper body gently breathing
   ctx.save();
@@ -594,25 +970,59 @@ export function drawChibiAvatar(
       ? Math.sin(timeSec * 8.5) * 0.35 - 1.9
       : Math.sin(timeSec * 2.6 + phaseOffset) * 0.08 + 0.24;
 
+  const isSheerSleeves = isFemale && outfit.style === 'noir-gala';
+  const sleeveColor = isSheerSleeves
+    ? 'rgba(20, 22, 30, 0.62)'
+    : outfit.style === 'varsity'
+      ? outfit.secondary
+      : outfit.primary;
+
   // Left arm
   ctx.save();
   ctx.translate(-15, -39);
   ctx.rotate(state.cheering ? -armWave : -0.22 - Math.sin(timeSec * 2.6 + phaseOffset) * 0.06);
-  ctx.fillStyle = outfit.style === 'varsity' ? outfit.secondary : outfit.primary;
-  drawRoundedRect(ctx, -4.5, 0, 9, 17, 4.5);
+  if (isSheerSleeves) {
+    ctx.fillStyle = profile.skinTone;
+    ctx.beginPath();
+    ctx.arc(0, 1.5, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = sleeveColor;
+  drawRoundedRect(ctx, -4.5, isSheerSleeves ? 4 : 0, 9, isSheerSleeves ? 13 : 17, 4.5);
   ctx.fill();
   ctx.fillStyle = profile.skinTone;
   ctx.beginPath();
   ctx.arc(0, 17, 4.2, 0, Math.PI * 2);
   ctx.fill();
+  // Cute mini black handbag on resting hand for Charcoal Denim & Noir Gala female outfits
+  if (isFemale && (outfit.style === 'charcoal-denim' || outfit.style === 'noir-gala') && !state.cheering) {
+    ctx.strokeStyle = outfit.style === 'charcoal-denim' ? '#d4b86a' : '#2a2d3a';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(-1, 20, 4, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#0e1016';
+    drawRoundedRect(ctx, -6.5, 20, 11, 8.5, 2.5);
+    ctx.fill();
+    ctx.fillStyle = '#e5c16c';
+    ctx.beginPath();
+    ctx.arc(-1, 24, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 
   // Right arm
   ctx.save();
   ctx.translate(15, -39);
   ctx.rotate(armWave);
-  ctx.fillStyle = outfit.style === 'varsity' ? outfit.secondary : outfit.primary;
-  drawRoundedRect(ctx, -4.5, 0, 9, 17, 4.5);
+  if (isSheerSleeves) {
+    ctx.fillStyle = profile.skinTone;
+    ctx.beginPath();
+    ctx.arc(0, 1.5, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = sleeveColor;
+  drawRoundedRect(ctx, -4.5, isSheerSleeves ? 4 : 0, 9, isSheerSleeves ? 13 : 17, 4.5);
   ctx.fill();
   ctx.fillStyle = profile.skinTone;
   ctx.beginPath();
@@ -621,7 +1031,7 @@ export function drawChibiAvatar(
   ctx.restore();
 
   // Modular outfit torso
-  drawOutfitBody(ctx, outfit, isFemale);
+  drawOutfitBody(ctx, outfit, isFemale, profile.skinTone);
 
   // Scarf sits nicely between neck and head
   if (profile.accessoryId === 'scarf') {

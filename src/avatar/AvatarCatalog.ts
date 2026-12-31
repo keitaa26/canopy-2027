@@ -12,7 +12,17 @@ export interface HairStyleOption {
   gender: AvatarGender;
 }
 
-export type OutfitStyleTag = 'hoodie' | 'varsity' | 'sweater' | 'puffer' | 'cardigan' | 'sailor' | 'coat';
+export type OutfitStyleTag =
+  | 'hoodie'
+  | 'varsity'
+  | 'sweater'
+  | 'puffer'
+  | 'cardigan'
+  | 'sailor'
+  | 'coat'
+  | 'cobalt-street'
+  | 'charcoal-denim'
+  | 'noir-gala';
 
 export interface OutfitOption {
   id: string;
@@ -23,6 +33,10 @@ export interface OutfitOption {
   secondary: string;
   accent: string;
   trim: string;
+  pantsColor?: string;
+  baggyPants?: boolean;
+  shoePrimary?: string;
+  shoeSecondary?: string;
 }
 
 export interface AccessoryOption {
@@ -40,6 +54,7 @@ export const SKIN_TONES: readonly ColorOption[] = [
 ];
 
 export const HAIR_COLORS: readonly ColorOption[] = [
+  { id: 'snow-white', label: 'Snow White', hex: '#f0f3f8' },
   { id: 'midnight', label: 'Midnight Black', hex: '#212233' },
   { id: 'chestnut', label: 'Chestnut', hex: '#5c3828' },
   { id: 'caramel', label: 'Caramel', hex: '#a96c40' },
@@ -66,7 +81,50 @@ export const HAIR_STYLES: readonly HairStyleOption[] = [
  * with their own palette and style renderer inside AvatarRenderer.ts.
  */
 export const DEFAULT_OUTFITS: readonly OutfitOption[] = [
-  // Male default outfits
+  // ---- Photo-Referenced Couple Sets (Male) ----
+  {
+    id: 'm-cobalt-street',
+    name: 'Cobalt Street',
+    gender: 'male',
+    style: 'cobalt-street',
+    primary: '#1a4789',
+    secondary: '#f1ece1',
+    accent: '#5d82b0',
+    trim: '#d9e3f2',
+    pantsColor: '#203759',
+    baggyPants: true,
+    shoePrimary: '#162a4d',
+    shoeSecondary: '#f5f6fa',
+  },
+  {
+    id: 'm-charcoal-denim',
+    name: 'Charcoal Denim',
+    gender: 'male',
+    style: 'charcoal-denim',
+    primary: '#272a30',
+    secondary: '#f7f8fb',
+    accent: '#c8cfd9',
+    trim: '#3c404a',
+    pantsColor: '#22252b',
+    baggyPants: true,
+    shoePrimary: '#111318',
+    shoeSecondary: '#2d313b',
+  },
+  {
+    id: 'm-noir-gala',
+    name: 'Slate Suit',
+    gender: 'male',
+    style: 'noir-gala',
+    primary: '#676b74',
+    secondary: '#14161c',
+    accent: '#f8f9fb',
+    trim: '#4a4e57',
+    pantsColor: '#5f636c',
+    baggyPants: true,
+    shoePrimary: '#f6f7fb',
+    shoeSecondary: '#d8dde8',
+  },
+  // ---- Existing Default Male Outfits ----
   {
     id: 'm-hoodie',
     name: 'Midnight Hoodie',
@@ -107,7 +165,50 @@ export const DEFAULT_OUTFITS: readonly OutfitOption[] = [
     accent: '#5ce1ff',
     trim: '#181c29',
   },
-  // Female default outfits
+  // ---- Photo-Referenced Couple Sets (Female) ----
+  {
+    id: 'f-cobalt-street',
+    name: 'Cobalt Street',
+    gender: 'female',
+    style: 'cobalt-street',
+    primary: '#1a4789',
+    secondary: '#7fa6d8',
+    accent: '#5d82b0',
+    trim: '#d9e3f2',
+    pantsColor: '#203759',
+    baggyPants: true,
+    shoePrimary: '#162a4d',
+    shoeSecondary: '#f5f6fa',
+  },
+  {
+    id: 'f-charcoal-denim',
+    name: 'Charcoal Denim',
+    gender: 'female',
+    style: 'charcoal-denim',
+    primary: '#272a30',
+    secondary: '#f8f9fc',
+    accent: '#c8cfd9',
+    trim: '#3c404a',
+    pantsColor: '#22252b',
+    baggyPants: true,
+    shoePrimary: '#f5f7fa',
+    shoeSecondary: '#d8dde8',
+  },
+  {
+    id: 'f-noir-gala',
+    name: 'Noir Gala',
+    gender: 'female',
+    style: 'noir-gala',
+    primary: '#14161d',
+    secondary: '#1e202b',
+    accent: '#e5c16c',
+    trim: '#2b2e3b',
+    pantsColor: '#14161d',
+    baggyPants: true,
+    shoePrimary: '#101218',
+    shoeSecondary: '#2d313d',
+  },
+  // ---- Existing Default Female Outfits ----
   {
     id: 'f-hoodie',
     name: 'Pastel Hoodie',
@@ -152,6 +253,9 @@ export const DEFAULT_OUTFITS: readonly OutfitOption[] = [
 
 export const ACCESSORIES: readonly AccessoryOption[] = [
   { id: 'none', label: 'Polos', emoji: '✨' },
+  { id: 'beanie-goggles', label: 'Goggle Beanie', emoji: '🥽' },
+  { id: 'star-beanie', label: 'Star Beanie', emoji: '⚡' },
+  { id: 'gold-earrings', label: 'Gold Earrings', emoji: '🌼' },
   { id: 'beanie', label: 'Beanie', emoji: '🧶' },
   { id: 'headphones', label: 'Headset', emoji: '🎧' },
   { id: 'scarf', label: 'Syal', emoji: '🧣' },
@@ -181,11 +285,11 @@ export function createDefaultProfile(gender: AvatarGender = 'male', nickname = '
   return {
     nickname: nickname.trim().slice(0, 16),
     gender,
-    skinTone: SKIN_TONES[1].hex,
+    skinTone: SKIN_TONES[0].hex,
     hairStyle: gender === 'male' ? 'messy' : 'long',
-    hairColor: gender === 'male' ? HAIR_COLORS[0].hex : HAIR_COLORS[1].hex,
-    outfitId: gender === 'male' ? 'm-hoodie' : 'f-hoodie',
-    accessoryId: 'none',
+    hairColor: HAIR_COLORS[0].hex,
+    outfitId: gender === 'male' ? 'm-cobalt-street' : 'f-cobalt-street',
+    accessoryId: gender === 'male' ? 'beanie-goggles' : 'star-beanie',
   };
 }
 

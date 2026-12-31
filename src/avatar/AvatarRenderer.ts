@@ -920,6 +920,18 @@ export function drawChibiAvatar(
     ctx.scale(-1, 1);
   }
 
+  // Shared head-tilt pivot so back hair stays locked behind neck, shoulders & body
+  const headTilt = Math.sin(timeSec * 1.4 + phaseOffset) * 0.032 - state.lookUpAmount * 0.055;
+
+  // 0. Back hair layer (VERY BACK — behind legs, backpack, arms, outfit, scarf & neck!)
+  ctx.save();
+  ctx.translate(0, breath * 0.95);
+  ctx.translate(0, -60);
+  ctx.rotate(headTilt);
+  ctx.translate(0, 60);
+  drawBackHair(ctx, profile.hairStyle, profile.hairColor);
+  ctx.restore();
+
   // 1. Baggy streetwear trousers & chunky midsole sneakers
   const legSwing = state.isMoving ? Math.sin(timeSec * 14) * 5.2 : 0;
   const hasCargo =
@@ -1057,11 +1069,9 @@ export function drawChibiAvatar(
   // 3. Large Cute Anime Chibi Head (~2.2-head proportions!)
   ctx.save();
   ctx.translate(0, breath * 0.3);
-  const headTilt = Math.sin(timeSec * 1.4 + phaseOffset) * 0.032 - state.lookUpAmount * 0.055;
+  ctx.translate(0, -60);
   ctx.rotate(headTilt);
-
-  // Back hair layer
-  drawBackHair(ctx, profile.hairStyle, profile.hairColor);
+  ctx.translate(0, 60);
 
   // Little cute ears flanking head
   for (const s of [-1, 1]) {

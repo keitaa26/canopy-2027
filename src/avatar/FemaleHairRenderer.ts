@@ -109,16 +109,15 @@ function drawLongWaveFront(ctx: CanvasRenderingContext2D, p: HairPalette): void 
   grad.addColorStop(0.82, p.dark);
   grad.addColorStop(1, p.deepShadow);
 
-  // Left thick flowing wave draping IN FRONT of the left ear down across the left shoulder
+  // Left cheek-framing wave draping neatly along outer left cheek/shoulder (keeps neck & outfit clear!)
   drawLock(ctx, grad, 1.95, () => {
     ctx.beginPath();
     ctx.moveTo(1, -116);
     ctx.bezierCurveTo(-18, -122, -33, -109, -32.5, -88);
-    ctx.bezierCurveTo(-32.5, -66, -34, -46, -24, -27);
-    ctx.quadraticCurveTo(-16, -22, -13, -30);
-    ctx.bezierCurveTo(-20, -40, -23, -58, -22, -74);
-    ctx.bezierCurveTo(-21, -86, -18, -94, -12, -98);
-    ctx.quadraticCurveTo(-5, -102, 0, -100);
+    ctx.bezierCurveTo(-32.5, -72, -31, -59, -27, -46);
+    ctx.quadraticCurveTo(-22, -52, -22.5, -66);
+    ctx.bezierCurveTo(-23, -78, -22, -90, -14, -97);
+    ctx.quadraticCurveTo(-6, -102, 0, -100);
     ctx.quadraticCurveTo(-1, -108, 1, -116);
     ctx.closePath();
   });
@@ -142,7 +141,7 @@ function drawLongWaveFront(ctx: CanvasRenderingContext2D, p: HairPalette): void 
   ctx.moveTo(0, -116);
   ctx.quadraticCurveTo(-1, -108, 0, -100);
   ctx.moveTo(-18, -107);
-  ctx.bezierCurveTo(-28, -91, -28, -62, -20, -35);
+  ctx.bezierCurveTo(-28, -92, -29, -74, -26, -53);
   ctx.moveTo(18, -107);
   ctx.quadraticCurveTo(25, -96, 26, -84);
   ctx.stroke();

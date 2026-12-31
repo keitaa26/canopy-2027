@@ -6,6 +6,7 @@ export interface AvatarProfile {
   nickname: string;
   gender: AvatarGender;
   skinTone: string;
+  eyeColor?: string;
   hairStyle: string;
   hairColor: string;
   outfitId: string;

@@ -53,6 +53,14 @@ export const SKIN_TONES: readonly ColorOption[] = [
   { id: 'espresso', label: 'Deep Espresso', hex: '#8d5b3e' },
 ];
 
+export const EYE_COLORS: readonly ColorOption[] = [
+  { id: 'espresso', label: 'Espresso', hex: '#3b2a26' },
+  { id: 'ocean', label: 'Ocean Blue', hex: '#3a73b8' },
+  { id: 'amber', label: 'Amber', hex: '#b87634' },
+  { id: 'emerald', label: 'Emerald', hex: '#2f8a68' },
+  { id: 'violet', label: 'Rose Violet', hex: '#8c56a8' },
+];
+
 export const HAIR_COLORS: readonly ColorOption[] = [
   { id: 'snow-white', label: 'Snow White', hex: '#f0f3f8' },
   { id: 'midnight', label: 'Midnight Black', hex: '#212233' },
@@ -258,6 +266,7 @@ export const ACCESSORIES: readonly AccessoryOption[] = [
   { id: 'gold-earrings', label: 'Gold Earrings', emoji: '🌼' },
   { id: 'beanie', label: 'Beanie', emoji: '🧶' },
   { id: 'headphones', label: 'Headset', emoji: '🎧' },
+  { id: 'backpack', label: 'Backpack', emoji: '🎒' },
   { id: 'scarf', label: 'Syal', emoji: '🧣' },
   { id: 'cat-ears', label: 'Cat Ears', emoji: '🐱' },
   { id: 'star-clip', label: 'Star Clip', emoji: '⭐' },
@@ -286,6 +295,7 @@ export function createDefaultProfile(gender: AvatarGender = 'male', nickname = '
     nickname: nickname.trim().slice(0, 16),
     gender,
     skinTone: SKIN_TONES[0].hex,
+    eyeColor: gender === 'male' ? EYE_COLORS[1].hex : EYE_COLORS[0].hex,
     hairStyle: gender === 'male' ? 'messy' : 'long',
     hairColor: HAIR_COLORS[0].hex,
     outfitId: gender === 'male' ? 'm-cobalt-street' : 'f-cobalt-street',
@@ -302,6 +312,9 @@ export function loadSavedProfile(): AvatarProfile | null {
     const gender: AvatarGender = parsed.gender === 'female' ? 'female' : 'male';
     const base = createDefaultProfile(gender, typeof parsed.nickname === 'string' ? parsed.nickname : '');
     const validSkin = SKIN_TONES.some((s) => s.hex === parsed.skinTone) ? parsed.skinTone! : base.skinTone;
+    const validEyeColor = EYE_COLORS.some((e) => e.hex === parsed.eyeColor)
+      ? parsed.eyeColor!
+      : base.eyeColor;
     const validHairColor = HAIR_COLORS.some((c) => c.hex === parsed.hairColor)
       ? parsed.hairColor!
       : base.hairColor;
@@ -319,6 +332,7 @@ export function loadSavedProfile(): AvatarProfile | null {
       nickname: base.nickname,
       gender,
       skinTone: validSkin,
+      eyeColor: validEyeColor,
       hairStyle: validHairStyle,
       hairColor: validHairColor,
       outfitId: validOutfit,

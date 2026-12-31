@@ -1,6 +1,7 @@
 import {
   ACCESSORIES,
   createDefaultProfile,
+  EYE_COLORS,
   generatePrivateRoomCode,
   getHairStylesForGender,
   getOutfitsForGender,
@@ -46,6 +47,7 @@ export class NobarUI {
   private readonly btnMale: HTMLButtonElement;
   private readonly btnFemale: HTMLButtonElement;
   private readonly skinSwatches: HTMLElement;
+  private readonly eyeSwatches: HTMLElement;
   private readonly hairStyles: HTMLElement;
   private readonly hairSwatches: HTMLElement;
   private readonly outfitList: HTMLElement;
@@ -105,6 +107,7 @@ export class NobarUI {
     this.btnMale = this.el<HTMLButtonElement>('btn-gender-male');
     this.btnFemale = this.el<HTMLButtonElement>('btn-gender-female');
     this.skinSwatches = this.el('skin-swatches');
+    this.eyeSwatches = this.el('eye-swatches');
     this.hairStyles = this.el('hair-styles');
     this.hairSwatches = this.el('hair-swatches');
     this.outfitList = this.el('outfit-list');
@@ -458,6 +461,22 @@ export class NobarUI {
       this.skinSwatches.appendChild(btn);
     }
 
+    // Eye colors
+    this.eyeSwatches.innerHTML = '';
+    const activeEye = this.draftProfile.eyeColor ?? EYE_COLORS[0].hex;
+    for (const ec of EYE_COLORS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch-btn${activeEye === ec.hex ? ' is-active' : ''}`;
+      btn.style.backgroundColor = ec.hex;
+      btn.title = ec.label;
+      btn.addEventListener('click', () => {
+        this.draftProfile.eyeColor = ec.hex;
+        this.renderCreatorOptions();
+      });
+      this.eyeSwatches.appendChild(btn);
+    }
+
     // Hair styles
     this.hairStyles.innerHTML = '';
     for (const hs of getHairStylesForGender(this.draftProfile.gender)) {
@@ -526,8 +545,8 @@ export class NobarUI {
         drawChibiAvatar(
           ctx,
           this.previewCanvas.width * 0.5,
-          this.previewCanvas.height * 0.88,
-          1.42,
+          this.previewCanvas.height * 0.91,
+          1.34,
           this.draftProfile,
           {
             isMoving: false,

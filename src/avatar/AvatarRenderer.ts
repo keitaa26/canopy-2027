@@ -2,6 +2,7 @@ import type { LightSource, RGB } from '../types/fireworks';
 import type { AvatarProfile, FloatingEmote, Participant } from '../types/nobar';
 import { clamp } from '../utils/math';
 import { EYE_COLORS, getOutfitById, type OutfitOption } from './AvatarCatalog';
+import { drawMaleBackHair, drawMaleFrontHair, isMaleHairStyle } from './MaleHairRenderer';
 
 export interface ChibiDrawState {
   isMoving: boolean;
@@ -642,32 +643,21 @@ function drawOutfitBody(
   ctx.stroke();
 }
 
-function normalizeHairStyle(style: string): string {
-  switch (style) {
-    case 'fluffy':
-      return 'curly';
-    case 'curtain':
-      return 'comma';
-    case 'spiky':
-      return 'undercut';
-    case 'messy':
-      return 'fringe';
-    default:
-      return style;
-  }
-}
-
 function drawBackHair(
   ctx: CanvasRenderingContext2D,
   rawStyle: string,
   color: string,
 ): void {
-  const style = normalizeHairStyle(rawStyle);
+  if (isMaleHairStyle(rawStyle)) {
+    drawMaleBackHair(ctx, rawStyle, color);
+    return;
+  }
+
   ctx.fillStyle = color;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.95;
 
-  switch (style) {
+  switch (rawStyle) {
     case 'long': {
       ctx.beginPath();
       ctx.moveTo(-29, -86);
@@ -697,7 +687,6 @@ function drawBackHair(
       break;
     }
     case 'bob': {
-      // Soft feathered shoulder-length anime bob matching Ref 3!
       ctx.beginPath();
       ctx.moveTo(-28, -90);
       ctx.quadraticCurveTo(-35, -72, -31, -55);
@@ -722,61 +711,6 @@ function drawBackHair(
       ctx.stroke();
       break;
     }
-    case 'curly': {
-      // Photo 1: Voluminous scalloped curly back dome + tiny dark curls peeking under both ears
-      ctx.beginPath();
-      ctx.arc(-20, -96, 13, 0, Math.PI * 2);
-      ctx.arc(0, -104, 16, 0, Math.PI * 2);
-      ctx.arc(20, -96, 13, 0, Math.PI * 2);
-      ctx.arc(-27, -84, 10, 0, Math.PI * 2);
-      ctx.arc(27, -84, 10, 0, Math.PI * 2);
-      ctx.fill();
-      // Tiny cute curls under ears
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.arc(s * 21.5, -69.5, 5.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.ellipse(0, -91, 29, 25, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-    case 'comma': {
-      // Photo 2: Full rounded Korean back silhouette with subtle nape wisps under ears
-      ctx.beginPath();
-      ctx.ellipse(0, -90, 29.5, 24.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(s * 20, -76);
-        ctx.lineTo(s * 23.5, -65.5);
-        ctx.lineTo(s * 16.5, -69);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-      break;
-    }
-    case 'undercut': {
-      // Photo 3: Sleek tight tapered sides — no puffy hair peeking behind ears
-      ctx.beginPath();
-      ctx.ellipse(0, -92, 26.2, 22.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-    case 'fringe': {
-      // Photo 4: Airy rounded textured crop silhouette slightly wider at temples
-      ctx.beginPath();
-      ctx.ellipse(0, -91, 28.8, 24.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
     default: {
       ctx.beginPath();
       ctx.ellipse(0, -89, 28.5, 25.5, 0, 0, Math.PI * 2);
@@ -792,235 +726,18 @@ function drawFrontHair(
   rawStyle: string,
   color: string,
 ): void {
-  const style = normalizeHairStyle(rawStyle);
+  if (isMaleHairStyle(rawStyle)) {
+    drawMaleFrontHair(ctx, rawStyle, color);
+    return;
+  }
+
   const shadow = shadeHex(color, 0.78);
   const lightTint = 'rgba(255, 255, 255, 0.34)';
   ctx.fillStyle = color;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.85;
 
-  switch (style) {
-    case 'curly': {
-      // Photo 1: Bouncy Curly Fluffy — scalloped cloud puffs, flicked side curls & S-curl bangs
-      ctx.beginPath();
-      ctx.moveTo(-26, -77);
-      // Left flicked curls rising outward above ear
-      ctx.quadraticCurveTo(-36, -79, -35, -87);
-      ctx.quadraticCurveTo(-30, -85, -31, -93);
-      ctx.quadraticCurveTo(-36, -98, -28, -104);
-      ctx.quadraticCurveTo(-24, -114, -11, -114);
-      // Fluffy top crown puffs
-      ctx.quadraticCurveTo(-4, -123, 8, -117);
-      ctx.quadraticCurveTo(21, -117, 26, -106);
-      // Right flicked curls
-      ctx.quadraticCurveTo(36, -100, 31, -92);
-      ctx.quadraticCurveTo(36, -86, 33, -79);
-      ctx.quadraticCurveTo(29, -81, 26, -76);
-      // Right side curl tuck
-      ctx.quadraticCurveTo(24, -84, 19, -85);
-      // Soft S-curved curly bangs dipping over forehead
-      ctx.quadraticCurveTo(17, -95, 10, -93);
-      ctx.quadraticCurveTo(8, -81, -1, -83);
-      ctx.quadraticCurveTo(-6, -85, -7, -91);
-      ctx.quadraticCurveTo(-13, -95, -16, -87);
-      ctx.quadraticCurveTo(-21, -89, -22, -79);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Internal swirling curl depth arcs
-      ctx.strokeStyle = shadow;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(-14, -101, 7, Math.PI * 0.85, Math.PI * 1.9);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(3, -105, 8.5, Math.PI * 0.65, Math.PI * 1.7);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(17, -99, 6.5, Math.PI * 0.9, Math.PI * 1.85);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-2, -97);
-      ctx.quadraticCurveTo(6, -90, 0, -83);
-      ctx.moveTo(-18, -96);
-      ctx.quadraticCurveTo(-10, -98, -10, -89);
-      ctx.stroke();
-
-      // Soft sheen dots along upper curl crown
-      ctx.fillStyle = lightTint;
-      ctx.beginPath();
-      ctx.ellipse(-9, -108, 4.5, 2.2, -0.35, 0, Math.PI * 2);
-      ctx.ellipse(9, -109, 4.8, 2.2, 0.3, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-
-    case 'comma': {
-      // Photo 2: Korean Middle-Part Comma Hair — clean V-part & inward comma lock
-      ctx.beginPath();
-      ctx.moveTo(-27, -76);
-      ctx.quadraticCurveTo(-35, -80, -34, -85);
-      ctx.quadraticCurveTo(-31, -86, -29, -98);
-      ctx.quadraticCurveTo(-25, -116, -3, -116);
-      ctx.quadraticCurveTo(1, -114, 3, -116);
-      ctx.quadraticCurveTo(25, -116, 29, -98);
-      ctx.quadraticCurveTo(32, -88, 35, -86);
-      ctx.quadraticCurveTo(30, -80, 27, -76);
-      // Right sweeping side lock
-      ctx.quadraticCurveTo(22, -81, 14, -84);
-      ctx.quadraticCurveTo(8, -87, 5, -96);
-      // Exposed forehead V-part apex
-      ctx.quadraticCurveTo(2, -101, 0, -96);
-      // Iconic inward-curving left comma lock
-      ctx.quadraticCurveTo(-2, -85, -8, -82);
-      ctx.quadraticCurveTo(-4, -87, -8, -93);
-      ctx.quadraticCurveTo(-12, -87, -15, -81);
-      ctx.quadraticCurveTo(-20, -82, -27, -76);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Subtle Korean parted strand lines
-      ctx.strokeStyle = shadow;
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(-1, -114);
-      ctx.quadraticCurveTo(-5, -104, -3, -95);
-      ctx.moveTo(2, -114);
-      ctx.quadraticCurveTo(10, -104, 15, -92);
-      ctx.moveTo(-13, -112);
-      ctx.quadraticCurveTo(-20, -102, -22, -87);
-      ctx.stroke();
-
-      // Soft glossy highlight arcs on both parted lobes
-      ctx.strokeStyle = lightTint;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(-11, -99, 12, Math.PI * 1.18, Math.PI * 1.56);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(11, -99, 12, Math.PI * 1.46, Math.PI * 1.82);
-      ctx.stroke();
-      break;
-    }
-
-    case 'undercut': {
-      // Photo 3: Clean side-swept pompadour Undercut with exposed forehead & tapered fade
-      // Subtle fade shadow painted along left & right temples
-      ctx.fillStyle = shadow;
-      ctx.globalAlpha = 0.52;
-      ctx.beginPath();
-      ctx.moveTo(-25.5, -79);
-      ctx.lineTo(-26, -92);
-      ctx.lineTo(-21, -94);
-      ctx.lineTo(-22.5, -79);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(25.5, -79);
-      ctx.lineTo(26, -92);
-      ctx.lineTo(21, -94);
-      ctx.lineTo(22.5, -79);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 1;
-
-      // Swept-up voluminous pompadour + sharp right side part
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(-25.5, -83);
-      ctx.quadraticCurveTo(-29.5, -97, -23, -107);
-      ctx.lineTo(-27, -110);
-      ctx.quadraticCurveTo(-18, -119, -5, -118);
-      ctx.lineTo(-9, -121);
-      ctx.quadraticCurveTo(6, -123, 18, -114);
-      ctx.quadraticCurveTo(28, -108, 28, -94);
-      ctx.quadraticCurveTo(29, -86, 25.5, -83);
-      // Clean high exposed forehead hairline dipping slightly at side part
-      ctx.quadraticCurveTo(21, -96, 15, -98);
-      ctx.lineTo(13, -95);
-      ctx.quadraticCurveTo(0, -103, -17, -96);
-      ctx.quadraticCurveTo(-22, -93, -25.5, -83);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Layered brushed-back texture lines flowing diagonally toward the part
-      ctx.strokeStyle = shadow;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-19, -102);
-      ctx.quadraticCurveTo(-2, -112, 13, -103);
-      ctx.moveTo(-15, -109);
-      ctx.quadraticCurveTo(2, -117, 17, -109);
-      ctx.moveTo(14, -99);
-      ctx.quadraticCurveTo(20, -104, 24, -98);
-      ctx.stroke();
-
-      // Glossy top pompadour sheen
-      ctx.strokeStyle = lightTint;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(-2, -100, 14.5, Math.PI * 1.22, Math.PI * 1.68);
-      ctx.stroke();
-      break;
-    }
-
-    case 'fringe': {
-      // Photo 4: Airy Textured Fringe Crop with soft overlapping brow-length bangs & crown tufts
-      ctx.beginPath();
-      ctx.moveTo(-25.5, -77);
-      // Left ear sideburn & soft flared tips
-      ctx.lineTo(-27.5, -82);
-      ctx.quadraticCurveTo(-33, -90, -29, -97);
-      ctx.lineTo(-31.5, -102);
-      ctx.quadraticCurveTo(-24, -112, -13, -113);
-      // Cute crown cowlick tufts
-      ctx.lineTo(-10, -119);
-      ctx.quadraticCurveTo(-2, -116, 4, -117);
-      ctx.lineTo(10, -119);
-      ctx.quadraticCurveTo(18, -114, 24, -109);
-      ctx.lineTo(31, -101);
-      ctx.quadraticCurveTo(33, -92, 28, -84);
-      ctx.lineTo(25.5, -77);
-      // Right sideburn & textured overlapping fringe resting softly above eyebrows
-      ctx.quadraticCurveTo(22, -83, 18, -85);
-      ctx.lineTo(16, -80);
-      ctx.quadraticCurveTo(11, -83, 7, -85);
-      ctx.lineTo(4, -79);
-      ctx.quadraticCurveTo(-1, -83, -5, -85);
-      ctx.lineTo(-8, -79);
-      ctx.quadraticCurveTo(-13, -82, -16, -86);
-      ctx.lineTo(-19, -81);
-      ctx.quadraticCurveTo(-22, -83, -25.5, -77);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Delicate overlapping fringe separation strokes
-      ctx.strokeStyle = shadow;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(-12, -102);
-      ctx.quadraticCurveTo(-10, -93, -8, -85);
-      ctx.moveTo(0, -105);
-      ctx.quadraticCurveTo(2, -94, 4, -85);
-      ctx.moveTo(12, -102);
-      ctx.quadraticCurveTo(14, -93, 14, -86);
-      ctx.stroke();
-
-      // Playful glossy white anime highlight dots (Ref 4 signature charm!)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.beginPath();
-      ctx.arc(-13, -97, 2.0, 0, Math.PI * 2);
-      ctx.arc(-6, -98, 1.3, 0, Math.PI * 2);
-      ctx.arc(8, -98, 2.0, 0, Math.PI * 2);
-      ctx.arc(15, -96, 1.3, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-
+  switch (rawStyle) {
     case 'long':
     case 'twintails':
     case 'bob':

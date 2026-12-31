@@ -538,15 +538,21 @@ export class NobarUI {
   }
 
   private startPreviewLoop(): void {
+    const cssSize = 210;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.previewCanvas.width = Math.round(cssSize * dpr);
+    this.previewCanvas.height = Math.round(cssSize * dpr);
+    this.previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     const draw = (ts: number): void => {
       if (this.previewAnimActive && this.isModalOpen()) {
         const ctx = this.previewCtx;
-        ctx.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+        ctx.clearRect(0, 0, cssSize, cssSize);
         drawChibiAvatar(
           ctx,
-          this.previewCanvas.width * 0.5,
-          this.previewCanvas.height * 0.91,
-          1.34,
+          cssSize * 0.5,
+          cssSize * 0.91,
+          1.36,
           this.draftProfile,
           {
             isMoving: false,

@@ -66,7 +66,7 @@ function sanitizeProfile(raw: Partial<AvatarProfile> | undefined): AvatarProfile
     gender,
     skinTone: typeof raw?.skinTone === 'string' ? raw.skinTone.slice(0, 16) : '#f8cfb4',
     eyeColor: typeof raw?.eyeColor === 'string' ? raw.eyeColor.slice(0, 16) : '#3b2a26',
-    hairStyle: typeof raw?.hairStyle === 'string' ? raw.hairStyle.slice(0, 24) : gender === 'male' ? 'messy' : 'long',
+    hairStyle: typeof raw?.hairStyle === 'string' ? raw.hairStyle.slice(0, 24) : gender === 'male' ? 'comma' : 'long',
     hairColor: typeof raw?.hairColor === 'string' ? raw.hairColor.slice(0, 16) : '#212233',
     outfitId: typeof raw?.outfitId === 'string' ? raw.outfitId.slice(0, 24) : gender === 'male' ? 'm-hoodie' : 'f-hoodie',
     accessoryId: typeof raw?.accessoryId === 'string' ? raw.accessoryId.slice(0, 24) : 'none',

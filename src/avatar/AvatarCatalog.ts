@@ -73,10 +73,10 @@ export const HAIR_COLORS: readonly ColorOption[] = [
 ];
 
 export const HAIR_STYLES: readonly HairStyleOption[] = [
-  { id: 'messy', label: 'Messy', gender: 'male' },
-  { id: 'spiky', label: 'Spiky', gender: 'male' },
-  { id: 'curtain', label: 'Curtain', gender: 'male' },
-  { id: 'fluffy', label: 'Fluffy', gender: 'male' },
+  { id: 'curly', label: 'Curly Fluffy', gender: 'male' },
+  { id: 'comma', label: 'Comma Hair', gender: 'male' },
+  { id: 'undercut', label: 'Undercut', gender: 'male' },
+  { id: 'fringe', label: 'Textured Fringe', gender: 'male' },
   { id: 'long', label: 'Long Wave', gender: 'female' },
   { id: 'twintails', label: 'Twintails', gender: 'female' },
   { id: 'bob', label: 'Cute Bob', gender: 'female' },
@@ -296,7 +296,7 @@ export function createDefaultProfile(gender: AvatarGender = 'male', nickname = '
     gender,
     skinTone: SKIN_TONES[0].hex,
     eyeColor: gender === 'male' ? EYE_COLORS[1].hex : EYE_COLORS[0].hex,
-    hairStyle: gender === 'male' ? 'messy' : 'long',
+    hairStyle: gender === 'male' ? 'comma' : 'long',
     hairColor: HAIR_COLORS[0].hex,
     outfitId: gender === 'male' ? 'm-cobalt-street' : 'f-cobalt-street',
     accessoryId: gender === 'male' ? 'beanie-goggles' : 'star-beanie',

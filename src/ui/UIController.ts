@@ -1,10 +1,18 @@
 import type { BurstShape, ShellTier } from '../types/fireworks';
+import type { SyncedFireworkPayload } from '../types/nobar';
 import { pickRandom } from '../utils/math';
 import { getNextVariedPalette } from '../utils/palettes';
 import type { AudioEngine } from '../engine/audio/AudioEngine';
 import type { FireworkEngine } from '../engine/fireworks/FireworkEngine';
 import type { ShowSequencer } from '../engine/fireworks/ShowSequencer';
 import type { SkyRenderer } from '../engine/scenery/SkyRenderer';
+
+export interface UIControllerHooks {
+  isModalOpen: () => boolean;
+  getGroundThresholdY: () => number;
+  onLocalFirework: (payload: Omit<SyncedFireworkPayload, 'senderId' | 'nickname'>) => void;
+  onMeadowWalk: (xNorm: number) => void;
+}
 
 const TAP_SHAPES: readonly BurstShape[] = [
   'peony',
@@ -39,6 +47,7 @@ export class UIController {
   private readonly sequencer: ShowSequencer;
   private readonly audio: AudioEngine;
   private readonly sky: SkyRenderer;
+  private readonly hooks: UIControllerHooks;
 
   private readonly stage: HTMLElement;
   private readonly toolbar: HTMLElement;
@@ -83,11 +92,13 @@ export class UIController {
     sequencer: ShowSequencer,
     audio: AudioEngine,
     sky: SkyRenderer,
+    hooks: UIControllerHooks,
   ) {
     this.engine = engine;
     this.sequencer = sequencer;
     this.audio = audio;
     this.sky = sky;
+    this.hooks = hooks;
 
     this.stage = this.requireElement('stage');
     this.toolbar = this.requireElement('toolbar');
@@ -114,9 +125,6 @@ export class UIController {
 
     this.bindEvents();
     this.resetIdleTimer();
-    this.hintTimer = window.setTimeout(() => {
-      this.fadeHint();
-    }, 6500);
   }
 
   private requireElement<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -154,6 +162,7 @@ export class UIController {
       const active = this.audio.unlockFromGesture();
       this.updateSoundUI(active);
       this.sequencer.triggerGrandFinale();
+      this.hooks.onLocalFirework({ kind: 'finale' });
       this.fadeHint();
       this.btnFinale.classList.add('is-bursting');
       if (this.finaleFlashTimer !== null) {
@@ -234,15 +243,23 @@ export class UIController {
     const active = this.audio.unlockFromGesture();
     this.updateSoundUI(active);
     const { width, height } = this.engine.getViewportSize();
+    const palette = getNextVariedPalette();
+    const multiColor = Math.random() < 0.4;
 
     this.engine.launch({
       targetX: width * 0.5,
-      targetY: height * 0.31,
+      targetY: height * 0.25,
       startX: width * 0.5,
       tier: 'large',
       shape: 'customText',
-      palette: getNextVariedPalette(),
-      multiColor: Math.random() < 0.4,
+      palette,
+      multiColor,
+      customText: text,
+    });
+    this.hooks.onLocalFirework({
+      kind: 'customText',
+      paletteId: palette.id,
+      multiColor,
       customText: text,
     });
     this.audio.playShimmerChime();
@@ -252,6 +269,7 @@ export class UIController {
   }
 
   private handleStagePointerDown = (e: PointerEvent): void => {
+    if (this.hooks.isModalOpen()) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
     if (!this.textPopover.classList.contains('is-hidden')) {
@@ -274,10 +292,14 @@ export class UIController {
     this.swipePoints = [{ x: e.clientX, y: e.clientY }];
     this.isChargingHero = false;
 
+    if (e.clientY >= this.hooks.getGroundThresholdY()) {
+      return; // Tapping the meadow walks the chibi avatar instead of charging a shell
+    }
+
     this.clearChargeTimer();
     this.chargeTimer = window.setTimeout(() => {
       const moved = Math.hypot(this.pointerX - this.pointerDownX, this.pointerY - this.pointerDownY);
-      if (moved > 32) return; // Don't show charge ring during a swipe gesture
+      if (moved > 32) return;
       this.isChargingHero = true;
       this.positionChargeRing(this.pointerX, this.pointerY);
       this.chargeRing.classList.remove('is-charging');
@@ -287,6 +309,7 @@ export class UIController {
   };
 
   private handlePointerMove = (e: PointerEvent): void => {
+    if (this.hooks.isModalOpen()) return;
     this.wakeToolbar();
     if (this.activePointerId === e.pointerId) {
       this.pointerX = e.clientX;
@@ -310,7 +333,7 @@ export class UIController {
     }
 
     const nowMs = performance.now();
-    if (nowMs - this.lastSparkleMs >= 28) {
+    if (nowMs - this.lastSparkleMs >= 28 && e.clientY < this.hooks.getGroundThresholdY()) {
       const vx = this.hasMoveSample ? (e.clientX - this.lastMoveX) * 14 : 0;
       const vy = this.hasMoveSample ? (e.clientY - this.lastMoveY) * 14 : 0;
       this.engine.spawnCursorSparkle(e.clientX, e.clientY, vx, vy);
@@ -331,11 +354,29 @@ export class UIController {
     const swipePath = this.swipePoints.slice();
     const x = e.clientX;
     const y = e.clientY;
+    const startedOnMeadow = this.pointerDownY >= this.hooks.getGroundThresholdY();
+    const { width, height } = this.engine.getViewportSize();
 
     this.resetPointerState();
 
+    // Tapping the foreground meadow walks/hops your chibi next to a friend!
+    if (startedOnMeadow && !isSwipe) {
+      this.hooks.onMeadowWalk(Math.max(0.06, Math.min(0.94, x / Math.max(1, width))));
+      if (Math.random() < 0.4) {
+        this.sky.releaseLantern(x);
+      }
+      return;
+    }
+
     if (isSwipe) {
       this.engine.launchSwipeBarrage(swipePath);
+      this.hooks.onLocalFirework({
+        kind: 'swipe',
+        points: swipePath.map((p) => ({
+          xNorm: p.x / Math.max(1, width),
+          yNorm: p.y / Math.max(1, height),
+        })),
+      });
       this.audio.playShimmerChime();
       this.engine.spawnTapRipple(x, y);
       return;
@@ -343,31 +384,49 @@ export class UIController {
 
     this.engine.spawnTapRipple(x, y);
     this.sky.pulseNearbyLanterns(x, y);
-    if (y > window.innerHeight * 0.62 && Math.random() < 0.65) {
-      this.sky.releaseLantern(x);
-    }
+    const palette = getNextVariedPalette();
 
     if (isHero) {
       const shape = pickRandom(HERO_SHAPES);
+      const multiColor = Math.random() < 0.7;
       this.engine.launch({
         targetX: x,
         targetY: y,
         tier: 'mega',
         shape,
-        palette: getNextVariedPalette(),
-        multiColor: Math.random() < 0.7,
+        palette,
+        multiColor,
+      });
+      this.hooks.onLocalFirework({
+        kind: 'mega',
+        xNorm: x / Math.max(1, width),
+        yNorm: y / Math.max(1, height),
+        tier: 'mega',
+        shape,
+        paletteId: palette.id,
+        multiColor,
       });
     } else {
       const shape = pickRandom(TAP_SHAPES);
       const roll = Math.random();
       const tier: ShellTier = roll < 0.3 ? 'small' : roll < 0.75 ? 'medium' : 'large';
+      const multiColor = Math.random() < 0.45;
       this.engine.launch({
         targetX: x,
         targetY: y,
         tier,
         shape,
-        palette: getNextVariedPalette(),
-        multiColor: Math.random() < 0.45,
+        palette,
+        multiColor,
+      });
+      this.hooks.onLocalFirework({
+        kind: 'single',
+        xNorm: x / Math.max(1, width),
+        yNorm: y / Math.max(1, height),
+        tier,
+        shape,
+        paletteId: palette.id,
+        multiColor,
       });
     }
   };
@@ -380,6 +439,7 @@ export class UIController {
 
   private handleKeyDown = (e: KeyboardEvent): void => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (this.hooks.isModalOpen()) return;
     if (e.key === 'h' || e.key === 'H') {
       this.setTextPopoverOpen(false);
       this.setUiHidden(!document.body.classList.contains('ui-hidden'));

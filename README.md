@@ -1,35 +1,55 @@
-# Canopy 2027 — Cinematic New Year Fireworks
+# Canopy 2027 — Virtual Nobar Kembang Api
 
-A full-viewport, 60 FPS interactive New Year 2027 fireworks web experience framed from beneath silhouetted trees at night.
+A full-viewport, 60 FPS **Virtual New Year 2027 Watch Party (*Nobar*)** experience framed from a hilltop meadow beneath silhouetted trees at night. Create your cute **chibi avatar**, join a **Public Room** or **Private Room (by Room ID)**, sit side-by-side with friends under synced fireworks, and chat together in room-isolated **Chat All**.
 
 **Live Play:** https://keitaa26.github.io/canopy-2027/
 
-## Features
+## Virtual Nobar Features
 
-- **Opening Firework Greeting:** Launches a crisp two-line **`HAPPY NEW YEAR / 2027`** particle formation once right at startup before transitioning into the continuous randomized show.
-- **Atmospheric Canopy & Sky:** Procedural organic Bezier branches and clustered lanceolate leaves frame the bottom edge and upper corners with **mobile-responsive proportions**, wind gusts, backlit explosion rim-lighting, glowing **fireflies**, drifting **fluttering leaves**, **aurora ribbons**, **shooting stars**, a **crescent moon**, floating **sky lanterns**, and smooth **3D depth parallax** (mouse or phone tilt).
-- **4 Shell Tiers & Rich Color Variety:** `small`, `medium`, `large`, and colossal **`mega`** festival shells (with contrasting inner pistil cores, shockwave rings, illuminated smoke puffs, and subtle micro-shake) across **12 vibrant palettes**, multi-color/rainbow bursts, mid-flight color shifts, and anti-repeat shuffled decks.
-- **11 Firework Shapes & Choreography:** `peony`, `chrysanthemum`, `willow`, 3D-tilted single/double/triple `ring`, `palm`, crackling `crossette`, `heart`, `star`, `flower`, `waterfall`, **`fan salvo`** rainbow arcs, and **`customText`** sky messages.
-- **Procedural Web Audio:** Zero external audio files — auto-starts sound when allowed by browser autoplay (with seamless one-touch unlock fallback), synthesizing launch whooshes, distance-delayed bass booms, crackles, shimmer chimes, subtle night breeze, and distant crickets through a master `DynamicsCompressorNode`.
+- **First-Visit Chibi Character Creator:** Choose nickname, gender (`Cowok` / `Cewek`), skin tone, hair style & color, modular default outfits (ready for custom photo outfits later in `src/avatar/AvatarCatalog.ts`), and accessories (`Beanie`, `Headset`, `Syal`, `Cat Ears`, `Star Clip`).
+- **Public & Private Rooms:** Join the open **Room Publik**, create a new **Room Privat** (e.g. `NY27-4K8M`), or share a direct invite link (`?room=NY27-4K8M`). Chat history and live viewers are strictly isolated per room.
+- **Cute Animated Chibi Stage & Elevated POV:** Chibi avatars stand along the hilltop meadow with breathing idle animations, happy cheering reactions on bursts, dynamic explosion rim-lighting, nickname pills (`★` highlights you), floating **speech bubbles**, and rising **quick emotes** (`🎆 ✨ ❤️ 🥳 👏`). Rockets rise from behind the distant treeline and burst cleanly above viewers' heads.
+- **Room-Isolated Chat All:** Frosted glass chat panel on the bottom-left (collapsible drawer with unread badge on mobile).
+- **Synced Fireworks & Rich Atmosphere:** Shared sky launches (`tap`, `swipe salvo`, hold **`MEGA`**, `Finale`, `customText`), one-time opening **`HAPPY NEW YEAR / 2027`** firework on room entry, 11 burst shapes across 12 vibrant palettes, sky lanterns, crescent moon, aurora, shooting stars, fireflies, fluttering leaves, 3D parallax (mouse or phone tilt), and procedural Web Audio with subtle night ambience.
 
 ## Controls
 
-- **Tap / Click Sky:** Launch a random colorful firework (and make nearby lanterns glow; lower-sky taps release new lanterns).
+- **Tap / Click Sky:** Launch a random colorful firework (synced with your room).
+- **Tap / Click Meadow Grass:** Walk/hop your chibi character next to a friend.
 - **Swipe Quickly:** Fire a staggered barrage of 4–6 fireworks along your swipe path.
 - **Press & Hold (>300ms):** Charge and launch a colossal **`MEGA`** shell.
-- **Text Button:** Type a custom message (up to 18 characters) and launch it as a firework in the sky.
-- **Sound / Finale / Pace / Hide (`H` or `Esc`):** Toggle sound, trigger an immediate Grand Finale salvo, switch `Normal` ↔ `Calm`, or hide the UI completely.
+- **Text Button:** Type a custom message (up to 18 characters) and fire it into the sky.
+- **Sound / Finale / Pace / Hide (`H` or `Esc`):** Toggle sound, trigger a Grand Finale, switch `Normal` ↔ `Calm`, or hide UI overlays.
 
-## Running Locally
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-To typecheck and build for production:
+Frontend typecheck & production build:
 
 ```bash
 npx tsc --noEmit
 npm run build
 ```
+
+## Deploying the Cloudflare Workers Realtime Backend
+
+The online multiplayer room server lives in [`worker/`](./worker) using **Cloudflare Workers + Durable Objects (SQLite + Hibernatable WebSockets)**. Without `VITE_WORKER_URL`, the frontend automatically falls back to room-isolated `BroadcastChannel` so multi-tab testing works right away.
+
+```bash
+cd worker
+npm install
+npx wrangler login
+npx wrangler deploy
+```
+
+Then copy your deployed Worker URL (e.g. `wss://canopy-2027-rooms.<your-subdomain>.workers.dev`), create `.env` in the repo root (see `.env.example`):
+
+```env
+VITE_WORKER_URL=wss://canopy-2027-rooms.<your-subdomain>.workers.dev
+```
+
+And rebuild/redeploy the frontend so every device across the internet connects to the same live rooms!

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -7,32 +7,107 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#030612" />
-    <title>Canopy 2027 — New Year Fireworks</title>
+    <title>Canopy 2027 — Virtual Nobar Kembang Api</title>
   </head>
   <body>
-    <main id="stage" aria-label="Interactive New Year 2027 fireworks canopy">
+    <main id="stage" aria-label="Interactive New Year 2027 fireworks canopy watch party">
       <canvas id="sky-canvas"></canvas>
       <canvas id="fireworks-canvas"></canvas>
       <canvas id="canopy-canvas"></canvas>
+      <canvas id="avatar-canvas"></canvas>
       <div id="charge-ring" aria-hidden="true"></div>
     </main>
 
     <div id="ui-overlay">
-      <p id="launch-hint" aria-hidden="true">Tap sky · Swipe for salvo · Hold for MEGA</p>
+      <!-- Top-Left Room HUD -->
+      <header id="room-hud" class="is-hidden" aria-label="Room information">
+        <div class="room-pill">
+          <span id="conn-dot" class="conn-dot is-local" aria-hidden="true"></span>
+          <span id="room-label" class="room-label">Publik</span>
+          <span class="room-divider" aria-hidden="true">·</span>
+          <span id="online-count" class="online-count">1 online</span>
+        </div>
+        <div class="room-actions">
+          <button
+            id="btn-copy-invite"
+            type="button"
+            class="hud-btn"
+            title="Salin link undangan room"
+          >
+            Salin Link
+          </button>
+          <button
+            id="btn-edit-avatar"
+            type="button"
+            class="hud-btn"
+            title="Edit karakter chibi"
+          >
+            Avatar
+          </button>
+          <button
+            id="btn-switch-room"
+            type="button"
+            class="hud-btn"
+            title="Ganti room nobar"
+          >
+            Room
+          </button>
+        </div>
+      </header>
 
+      <p id="launch-hint" class="is-faded" aria-hidden="true">
+        Tap langit · Geser salvo · Tahan MEGA · Tap rumput untuk pindah
+      </p>
+
+      <!-- Bottom-Left Chat All Panel (Isolated per room) -->
+      <section id="chat-panel" class="is-hidden" aria-label="Chat semua peserta room">
+        <button
+          id="btn-chat-toggle"
+          type="button"
+          class="chat-toggle-btn"
+          aria-expanded="false"
+        >
+          <span>Chat Room</span>
+          <span id="chat-unread" class="chat-unread is-hidden">0</span>
+        </button>
+
+        <div id="chat-body" class="chat-body">
+          <div id="chat-header" class="chat-header">
+            <span id="chat-room-title">Chat All · Publik</span>
+            <button id="btn-chat-close" type="button" class="chat-close-btn" aria-label="Tutup chat">
+              ✕
+            </button>
+          </div>
+          <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+          <div id="emote-bar" class="emote-bar" aria-label="Emote cepat"></div>
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input
+              id="chat-input"
+              type="text"
+              maxlength="180"
+              placeholder="Ngobrol bareng room ini..."
+              aria-label="Ketik pesan chat"
+            />
+            <button id="btn-chat-send" type="submit">Kirim</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Custom Sky Text Popover -->
       <div id="text-popover" class="is-hidden" role="dialog" aria-label="Launch custom text firework">
         <input
           id="custom-text-input"
           type="text"
           maxlength="18"
-          placeholder="Write in the sky..."
+          placeholder="Tulis di langit..."
           autocomplete="off"
           aria-label="Custom sky message"
         />
         <button id="btn-launch-text" type="button">Launch</button>
       </div>
 
-      <nav id="toolbar" aria-label="Fireworks controls">
+      <!-- Bottom-Right Controls Toolbar -->
+      <nav id="toolbar" class="is-hidden" aria-label="Fireworks controls">
         <button
           id="btn-sound"
           type="button"
@@ -179,6 +254,103 @@
         </button>
       </nav>
     </div>
+
+    <!-- First-Visit Character Creator & Room Lobby Modal -->
+    <div id="nobar-modal" class="nobar-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="nobar-card">
+        <div class="modal-head">
+          <div>
+            <p class="modal-kicker">CANOPY 2027 · VIRTUAL NOBAR</p>
+            <h1 id="modal-title" class="modal-title">Buat Karakter Chibi</h1>
+          </div>
+          <button id="btn-modal-close" type="button" class="modal-close-btn is-hidden" aria-label="Tutup">
+            ✕
+          </button>
+        </div>
+
+        <div class="creator-layout">
+          <div class="preview-column">
+            <div class="preview-stage">
+              <canvas id="avatar-preview-canvas" width="220" height="220"></canvas>
+            </div>
+            <label class="field-label" for="nickname-input">Nickname</label>
+            <input
+              id="nickname-input"
+              class="text-input"
+              type="text"
+              maxlength="16"
+              placeholder="Namamu..."
+              autocomplete="off"
+            />
+            <div class="gender-row" role="group" aria-label="Pilih gender avatar">
+              <button id="btn-gender-male" type="button" class="seg-btn is-active">Cowok</button>
+              <button id="btn-gender-female" type="button" class="seg-btn">Cewek</button>
+            </div>
+          </div>
+
+          <div class="options-column">
+            <div class="opt-group">
+              <span class="field-label">Warna Kulit</span>
+              <div id="skin-swatches" class="swatch-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Gaya Rambut</span>
+              <div id="hair-styles" class="pill-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Warna Rambut</span>
+              <div id="hair-swatches" class="swatch-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Outfit Bawaan</span>
+              <div id="outfit-list" class="pill-row"></div>
+            </div>
+
+            <div class="opt-group">
+              <span class="field-label">Aksesori</span>
+              <div id="accessory-list" class="pill-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Selection Section -->
+        <div id="room-section" class="room-section">
+          <div class="room-btn-grid">
+            <button id="btn-join-public" type="button" class="primary-btn">
+              Masuk Room Publik
+            </button>
+            <button id="btn-create-private" type="button" class="secondary-btn">
+              Buat Room Privat
+            </button>
+          </div>
+          <div class="private-join-row">
+            <input
+              id="room-code-input"
+              class="text-input room-code-input"
+              type="text"
+              maxlength="12"
+              placeholder="ID Room (mis. NY27-4K8M)"
+              autocomplete="off"
+            />
+            <button id="btn-join-private" type="button" class="secondary-btn">
+              Gabung
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Avatar Only Save Button -->
+        <div id="save-avatar-section" class="save-avatar-section is-hidden">
+          <button id="btn-save-avatar" type="button" class="primary-btn">
+            Simpan Karakter
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
 
     <button
       id="restore-ui-btn"

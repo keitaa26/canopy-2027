@@ -235,7 +235,7 @@ export class SkyRenderer {
     if (this.lanterns.length >= maxLanterns) {
       this.lanterns.shift();
     }
-    const lantern = this.createLantern(this.height + 16, clamp(x, 24, this.width - 24));
+    const lantern = this.createLantern(this.height * 0.88, clamp(x, 24, this.width - 24));
     lantern.pulseBoost = 0.7;
     this.lanterns.push(lantern);
   }
@@ -295,7 +295,7 @@ export class SkyRenderer {
       }
 
       if (l.y < -48) {
-        this.lanterns[i] = this.createLantern(this.height + randomRange(16, 48));
+        this.lanterns[i] = this.createLantern(this.height * randomRange(0.84, 0.92));
       } else if (l.x < -30) {
         l.x = this.width + 20;
       } else if (l.x > this.width + 30) {

@@ -160,6 +160,11 @@ export function getRandomPalette(rng: () => number = Math.random): FireworkPalet
   return pickRandom(PALETTES, rng);
 }
 
+export function getPaletteById(id: string | undefined): FireworkPalette | undefined {
+  if (!id) return undefined;
+  return PALETTES.find((p) => p.id === id);
+}
+
 /**
  * Zero-allocation luminance lifecycle:
  * - 0.00..0.14: white-hot ignition core -> curated hue

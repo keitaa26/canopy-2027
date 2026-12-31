@@ -135,9 +135,9 @@ export class FireworkEngine {
 
     const targetY =
       options.targetY !== undefined
-        ? clamp(options.targetY, this.height * 0.1, this.height * 0.78)
+        ? clamp(options.targetY, this.height * 0.09, this.height * 0.66)
         : shape === 'text2027' || shape === 'customText'
-          ? this.height * 0.31
+          ? this.height * 0.25
           : this.height * randomRange(cfg.minAltitude, cfg.maxAltitude);
 
     if (options.instant) {
@@ -149,7 +149,8 @@ export class FireworkEngine {
       options.startX !== undefined
         ? clamp(options.startX, 16, this.width - 16)
         : clamp(targetX + randomRange(-this.width * 0.09, this.width * 0.09), this.width * 0.08, this.width * 0.92);
-    const startY = this.height + 8;
+    // Launch from behind the distant meadow treeline so rockets rise behind chibi viewers
+    const startY = this.height * 0.87;
 
     const gravity =
       tier === 'mega' ? 370 : tier === 'large' ? 420 : tier === 'medium' ? 450 : 480;
@@ -317,6 +318,7 @@ export class FireworkEngine {
 
   /** Synchronized rainbow sweeping fan arc across the sky. */
   public launchFanSalvo(count = 6, fromLeft = Math.random() > 0.5): void {
+    // Clamp to elevated meadow POV horizon
     const startX = fromLeft ? this.width * 0.16 : this.width * 0.84;
     const endX = fromLeft ? this.width * 0.84 : this.width * 0.16;
     const fanShapes: readonly BurstShape[] = ['peony', 'star', 'chrysanthemum', 'ring', 'heart'];

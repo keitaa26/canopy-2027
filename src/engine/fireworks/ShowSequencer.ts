@@ -56,6 +56,7 @@ export class ShowSequencer {
   private finaleFanFired = false;
   private manualFinale = false;
   private openerMegaFired = false;
+  private ambientLobbyMode = true;
 
   private shapeDeck: BurstShape[] = [];
   private lastShape: BurstShape | null = null;
@@ -63,7 +64,20 @@ export class ShowSequencer {
 
   constructor(engine: FireworkEngine) {
     this.engine = engine;
-    // Play "HAPPY NEW YEAR 2027" firework greeting once right at the start
+    // Gentle atmospheric background while user creates their chibi avatar
+    this.enterPhase('prelude', 12);
+    this.nextSpawnTimer = 0.6;
+  }
+
+  public setAmbientLobbyMode(enabled: boolean): void {
+    this.ambientLobbyMode = enabled;
+  }
+
+  public startOpeningShow(): void {
+    this.ambientLobbyMode = false;
+    this.openerMegaFired = false;
+    this.queuedLaunches = [];
+    // Fire the one-time "HAPPY NEW YEAR / 2027" opening greeting once user enters their room
     this.enterPhase('signature2027', 5.6);
   }
 
@@ -255,6 +269,20 @@ export class ShowSequencer {
 
     const { width, height } = this.engine.getViewportSize();
 
+    // Soft atmospheric background bursts while user is still inside the character creator
+    if (this.ambientLobbyMode) {
+      if (this.nextSpawnTimer <= 0) {
+        this.engine.launch({
+          tier: Math.random() > 0.4 ? 'medium' : 'small',
+          shape: pickRandom(['peony', 'chrysanthemum', 'willow', 'ring']),
+          palette: getNextVariedPalette(),
+          multiColor: Math.random() < 0.35,
+        });
+        this.nextSpawnTimer = randomRange(1.8, 3.0);
+      }
+      return;
+    }
+
     // Guarantee a memorable colossal mega burst shortly after the opening greeting fades
     if (!this.openerMegaFired && this.phase === 'prelude' && this.phaseElapsed >= 1.4) {
       this.openerMegaFired = true;
@@ -293,10 +321,10 @@ export class ShowSequencer {
 
     if (this.phase === 'signature2027') {
       if (this.signatureStep === 0 && this.phaseElapsed >= 0.2) {
-        // Centered "HAPPY NEW YEAR / 2027" opening firework formation
+        // Centered "HAPPY NEW YEAR / 2027" opening firework formation above chibi viewers
         this.engine.launch({
           targetX: width * 0.5,
-          targetY: height * 0.32,
+          targetY: height * 0.25,
           startX: width * 0.5,
           tier: 'large',
           shape: 'text2027',
@@ -305,12 +333,12 @@ export class ShowSequencer {
         });
         this.signatureStep = 1;
       } else if (this.signatureStep === 1 && this.phaseElapsed >= 0.55) {
-        // Low flanking accent shells to frame the opening without obscuring the text
+        // Low flanking accent shells framing the opening cleanly above nicknames
         const accentPalette = getNextVariedPalette();
         const accentShape: BurstShape = Math.random() > 0.5 ? 'peony' : 'ring';
         this.engine.launch({
           targetX: width * 0.17,
-          targetY: height * 0.5,
+          targetY: height * 0.42,
           tier: 'small',
           shape: accentShape,
           palette: accentPalette,
@@ -318,7 +346,7 @@ export class ShowSequencer {
         });
         this.engine.launch({
           targetX: width * 0.83,
-          targetY: height * 0.5,
+          targetY: height * 0.42,
           tier: 'small',
           shape: accentShape,
           palette: getContrastingPalette(accentPalette),

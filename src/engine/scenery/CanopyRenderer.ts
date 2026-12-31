@@ -391,22 +391,22 @@ export class CanopyRenderer {
     isTight: boolean,
     rng: () => number,
   ): void {
-    // Organic undulating ground/shrub contour spanning the lower edge
-    const steps = isTight ? 16 : 28;
+    // Cozy hilltop lookout meadow contour matched to getMeadowGroundY() so chibi viewers stand grounded
+    const steps = isTight ? 18 : 30;
     const baseHeight = isTight
       ? isBackLayer
-        ? 0.058
-        : 0.038
+        ? 0.098
+        : 0.088
       : isBackLayer
-        ? 0.105
-        : 0.072;
+        ? 0.132
+        : 0.118;
     const cornerBoost = isTight
       ? isBackLayer
-        ? 0.062
-        : 0.044
+        ? 0.056
+        : 0.045
       : isBackLayer
-        ? 0.115
-        : 0.088;
+        ? 0.082
+        : 0.068;
 
     ctx.beginPath();
     ctx.moveTo(-BLEED - 6, h + BLEED + 8);
@@ -416,12 +416,12 @@ export class CanopyRenderer {
       const t = i / steps;
       const x = lerp(-BLEED - 6, w + BLEED + 6, t);
       const edgeDist = Math.abs(t - 0.5) * 2; // 0 center, 1 corners
-      const rise = Math.pow(edgeDist, 1.9) * cornerBoost;
-      const undulation =
-        Math.sin(t * Math.PI * (isBackLayer ? 5.2 : 6.8) + (isBackLayer ? 0.6 : 1.9)) *
-        (isTight ? 0.008 : 0.014);
-      const jitter = randomRange(isTight ? -0.006 : -0.012, isTight ? 0.006 : 0.012, rng);
-      const y = h * (1 - clamp(baseHeight + rise + undulation + jitter, 0.025, isTight ? 0.14 : 0.25));
+      const rise = Math.pow(edgeDist, 2.0) * cornerBoost;
+      const hillArch = Math.sin(t * Math.PI) * (isTight ? 0.012 : 0.018);
+      const undulation = isBackLayer
+        ? Math.sin(t * Math.PI * 5.2 + 0.6) * 0.008
+        : Math.sin(t * Math.PI * 4.0 + 1.2) * 0.003;
+      const y = h * (1 - clamp(baseHeight + rise + hillArch + undulation, 0.07, 0.24));
       ridgePoints.push({ x, y });
     }
 
@@ -439,24 +439,25 @@ export class CanopyRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Populate the ridge with crisp lanceolate leaf clusters so the horizon reads as foliage
+    // Keep center meadow ridge clean for chibi viewers; cluster taller foliage along the sides
     for (let i = 0; i < ridgePoints.length; i++) {
       const pt = ridgePoints[i];
       const t = clamp(pt.x / w, 0, 1);
       const edgeDist = Math.abs(t - 0.5) * 2;
-      const clusterSize =
-        (isBackLayer ? 1.15 : 0.95) * scale * (isTight ? 0.76 : 1.0) * (0.85 + edgeDist * 0.45);
-      const count = isTight
-        ? randomInt(isBackLayer ? 4 : 3, isBackLayer ? 7 : 6, rng)
-        : randomInt(isBackLayer ? 6 : 5, isBackLayer ? 10 : 8, rng);
-      this.drawLeafCluster(ctx, pt.x, pt.y + 4, -Math.PI * 0.5, count, clusterSize, Math.PI * 1.15, rng);
 
-      // Occasional taller slender grass/shrub shoot along lower mid-edge
-      if (rng() > (isTight ? 0.74 : 0.58)) {
-        const shootLen =
-          randomRange(16, 44, rng) * scale * (isTight ? 0.55 : 1.0) * (0.75 + edgeDist * 0.65);
-        const shootAngle = -Math.PI * 0.5 + randomRange(-0.52, 0.52, rng);
-        this.drawRecursiveBranch(ctx, { x: pt.x, y: pt.y + 10 }, shootAngle, shootLen, 3.6 * scale, 1, 0, scale * 0.85, rng);
+      if (isBackLayer) {
+        // Subtle distant foliage line framing behind the meadow hill
+        const clusterSize = (0.72 + edgeDist * 0.48) * scale * (isTight ? 0.68 : 0.92);
+        const count = edgeDist > 0.65 ? randomInt(6, 9, rng) : randomInt(3, 5, rng);
+        this.drawLeafCluster(ctx, pt.x, pt.y + 6, -Math.PI * 0.5, count, clusterSize, Math.PI * 1.1, rng);
+      } else if (edgeDist > 0.62) {
+        // Soft bush framing strictly on far left/right corners so chibi silhouettes read cleanly
+        const clusterSize = (0.78 + edgeDist * 0.35) * scale * (isTight ? 0.7 : 0.95);
+        this.drawLeafCluster(ctx, pt.x, pt.y + 6, -Math.PI * 0.5, randomInt(4, 7, rng), clusterSize, Math.PI * 1.05, rng);
+      } else if (rng() > 0.65) {
+        // Tiny low grass tufts across the meadow floor
+        const tinyScale = scale * 0.42;
+        this.drawLeafCluster(ctx, pt.x, pt.y + 10, -Math.PI * 0.5, 3, tinyScale, Math.PI * 0.9, rng);
       }
     }
   }

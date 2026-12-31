@@ -25,7 +25,7 @@ function drawLock(
   ctx.stroke();
 }
 
-/** Soft glossy oval + tiny dot anime highlights seen across all 4 reference photos. */
+/** Soft glossy oval + pearl dot anime highlights seen across all 4 reference photos. */
 function drawGlossSpots(
   ctx: CanvasRenderingContext2D,
   color: string,
@@ -40,250 +40,277 @@ function drawGlossSpots(
 }
 
 // ============================================================================
-// Photo 1: Long Wave — center-parted flowing waves past shoulders + ear peek
+// Photo 1: Long Wave — plush center-parted flowing waves + clean right ear peek
 // ============================================================================
 
 function drawLongWaveBack(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  const grad = ctx.createLinearGradient(0, -116, 0, -28);
-  grad.addColorStop(0, p.base);
-  grad.addColorStop(0.55, p.dark);
+  const grad = ctx.createLinearGradient(0, -118, 0, -20);
+  grad.addColorStop(0, p.midLight);
+  grad.addColorStop(0.28, p.base);
+  grad.addColorStop(0.75, p.dark);
   grad.addColorStop(1, p.deepShadow);
 
-  drawLock(ctx, grad, 1.9, () => {
+  // Wide plush wavy mane cascading past shoulders down to y = -22 with 3 curved wave tails per side
+  drawLock(ctx, grad, 2.0, () => {
     ctx.beginPath();
-    ctx.moveTo(-29, -90);
-    ctx.bezierCurveTo(-36, -70, -34, -50, -39, -36);
-    // Flowing wavy bottom hem curving softly outward at tips
-    ctx.quadraticCurveTo(-36, -28, -28, -32);
-    ctx.quadraticCurveTo(-24, -26, -15, -31);
-    ctx.quadraticCurveTo(0, -25, 15, -31);
-    ctx.quadraticCurveTo(24, -26, 28, -32);
-    ctx.quadraticCurveTo(36, -28, 39, -36);
-    ctx.bezierCurveTo(34, -50, 36, -70, 29, -90);
-    ctx.arc(0, -90, 29.5, 0, Math.PI, true);
+    ctx.moveTo(-30, -90);
+    ctx.bezierCurveTo(-36, -68, -36, -48, -40, -34);
+    ctx.quadraticCurveTo(-42, -25, -35, -24);
+    ctx.quadraticCurveTo(-32, -30, -29, -23);
+    ctx.quadraticCurveTo(-22, -20, -16, -25);
+    ctx.quadraticCurveTo(0, -20, 16, -25);
+    ctx.quadraticCurveTo(22, -20, 29, -23);
+    ctx.quadraticCurveTo(32, -30, 35, -24);
+    ctx.quadraticCurveTo(42, -25, 40, -34);
+    ctx.bezierCurveTo(36, -48, 36, -68, 30, -90);
+    ctx.bezierCurveTo(30, -110, 16, -120, 0, -120);
+    ctx.bezierCurveTo(-16, -120, -30, -110, -30, -90);
     ctx.closePath();
   });
 
-  // Subtle flowing lower wave grooves
+  // Layered flowing internal wave crease lines
   ctx.strokeStyle = p.deepShadow;
   ctx.lineWidth = 1.25;
   ctx.beginPath();
-  ctx.moveTo(-28, -68);
-  ctx.bezierCurveTo(-32, -54, -29, -42, -31, -33);
-  ctx.moveTo(28, -68);
-  ctx.bezierCurveTo(32, -54, 29, -42, 31, -33);
+  ctx.moveTo(-29, -74);
+  ctx.bezierCurveTo(-34, -56, -31, -40, -34, -27);
+  ctx.moveTo(-22, -60);
+  ctx.bezierCurveTo(-27, -46, -24, -34, -27, -25);
+  ctx.moveTo(29, -74);
+  ctx.bezierCurveTo(34, -56, 31, -40, 34, -27);
+  ctx.moveTo(22, -60);
+  ctx.bezierCurveTo(27, -46, 24, -34, 27, -25);
   ctx.stroke();
 
-  // Lower glossy strand dots
+  // Subtle lower wave shine dots matching Photo 1
   drawGlossSpots(ctx, p.shine, [
-    { x: -30, y: -44, rx: 1.5, ry: 3.1, rot: 0.15 },
-    { x: 30, y: -48, rx: 1.5, ry: 2.9, rot: -0.15 },
+    { x: -33, y: -42, rx: 1.5, ry: 3.6, rot: 0.14 },
+    { x: -34, y: -35, rx: 1.2, ry: 1.2, rot: 0 },
+    { x: 33, y: -45, rx: 1.5, ry: 3.4, rot: -0.14 },
+    { x: 34, y: -38, rx: 1.2, ry: 1.2, rot: 0 },
   ]);
 }
 
 function drawLongWaveFront(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  // Soft warm forehead hairline shadow
-  ctx.fillStyle = 'rgba(150, 92, 84, 0.16)';
+  // Soft warm forehead hairline shadow beneath center-parted M-arch
+  ctx.fillStyle = 'rgba(150, 92, 84, 0.17)';
   ctx.beginPath();
-  ctx.ellipse(0, -97, 17, 4.2, 0, 0, Math.PI * 2);
+  ctx.moveTo(-20, -94);
+  ctx.quadraticCurveTo(-10, -101, 0, -98);
+  ctx.quadraticCurveTo(10, -101, 20, -94);
+  ctx.lineTo(20, -103);
+  ctx.lineTo(-20, -103);
+  ctx.closePath();
   ctx.fill();
 
-  const domeGrad = ctx.createLinearGradient(0, -118, 0, -40);
-  domeGrad.addColorStop(0, p.midLight);
-  domeGrad.addColorStop(0.35, p.base);
-  domeGrad.addColorStop(1, p.dark);
+  const grad = ctx.createLinearGradient(0, -120, 0, -26);
+  grad.addColorStop(0, p.midLight);
+  grad.addColorStop(0.32, p.base);
+  grad.addColorStop(0.82, p.dark);
+  grad.addColorStop(1, p.deepShadow);
 
-  // Left flowing center-parted curtain draping softly past cheek/shoulder
-  drawLock(ctx, domeGrad, 1.85, () => {
+  // Left thick flowing wave draping IN FRONT of the left ear down across the left shoulder
+  drawLock(ctx, grad, 1.95, () => {
     ctx.beginPath();
-    ctx.moveTo(1, -114);
-    ctx.bezierCurveTo(-18, -120, -32, -108, -32, -88);
-    ctx.bezierCurveTo(-32, -68, -34, -52, -26, -34);
-    ctx.quadraticCurveTo(-22, -39, -20, -52);
-    ctx.bezierCurveTo(-22, -70, -24, -84, -18, -94);
-    ctx.quadraticCurveTo(-10, -101, 0, -99);
-    ctx.quadraticCurveTo(-1, -106, 1, -114);
+    ctx.moveTo(1, -116);
+    ctx.bezierCurveTo(-18, -122, -33, -109, -32.5, -88);
+    ctx.bezierCurveTo(-32.5, -66, -34, -46, -24, -27);
+    ctx.quadraticCurveTo(-16, -22, -13, -30);
+    ctx.bezierCurveTo(-20, -40, -23, -58, -22, -74);
+    ctx.bezierCurveTo(-21, -86, -18, -94, -12, -98);
+    ctx.quadraticCurveTo(-5, -102, 0, -100);
+    ctx.quadraticCurveTo(-1, -108, 1, -116);
     ctx.closePath();
   });
 
-  // Right sweeping side tucking neatly behind the cute peeking ear
-  drawLock(ctx, domeGrad, 1.85, () => {
+  // Right wave sweeping over brow & TUCKING ABOVE/BEHIND the visible right ear (y = -83)!
+  drawLock(ctx, grad, 1.95, () => {
     ctx.beginPath();
-    ctx.moveTo(0, -114);
-    ctx.bezierCurveTo(18, -120, 32, -108, 32, -86);
-    ctx.bezierCurveTo(32, -66, 33, -52, 26, -35);
-    ctx.quadraticCurveTo(22, -40, 21, -54);
-    ctx.bezierCurveTo(23, -64, 24, -71, 21, -76);
-    ctx.quadraticCurveTo(22, -86, 17, -94);
-    ctx.quadraticCurveTo(9, -101, 0, -99);
+    ctx.moveTo(0, -116);
+    ctx.bezierCurveTo(18, -122, 33, -109, 32, -88);
+    ctx.bezierCurveTo(32, -82, 28, -81, 22, -83);
+    ctx.quadraticCurveTo(21, -92, 14, -98);
+    ctx.quadraticCurveTo(6, -102, 0, -100);
+    ctx.quadraticCurveTo(-1, -108, 0, -116);
     ctx.closePath();
   });
 
-  // Center part line + subtle wave depth strokes
+  // Crisp center-part crease + wave flow lines
   ctx.strokeStyle = p.deepShadow;
-  ctx.lineWidth = 1.15;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(0, -114);
-  ctx.quadraticCurveTo(-1, -106, 0, -99);
-  ctx.moveTo(-20, -104);
-  ctx.bezierCurveTo(-29, -89, -28, -66, -24, -44);
-  ctx.moveTo(19, -104);
-  ctx.bezierCurveTo(27, -91, 27, -69, 25, -45);
+  ctx.moveTo(0, -116);
+  ctx.quadraticCurveTo(-1, -108, 0, -100);
+  ctx.moveTo(-18, -107);
+  ctx.bezierCurveTo(-28, -91, -28, -62, -20, -35);
+  ctx.moveTo(18, -107);
+  ctx.quadraticCurveTo(25, -96, 26, -84);
   ctx.stroke();
 
-  // Signature oval + dot glossy highlights on crown & side waves
+  // Signature Photo 1 glossy oval + pearl-dot crown highlights
   drawGlossSpots(ctx, p.shine, [
-    { x: -16, y: -102, rx: 5.2, ry: 2.3, rot: -0.68 },
-    { x: -23, y: -93, rx: 1.8, ry: 1.6, rot: 0 },
-    { x: 15, y: -103, rx: 4.5, ry: 2.1, rot: 0.65 },
-    { x: 22, y: -95, rx: 1.7, ry: 1.5, rot: 0 },
+    { x: -17, y: -103, rx: 5.6, ry: 2.3, rot: -0.66 },
+    { x: -24, y: -93, rx: 1.7, ry: 1.6, rot: 0 },
+    { x: -22, y: -88, rx: 1.1, ry: 1.1, rot: 0 },
+    { x: 16, y: -104, rx: 4.8, ry: 2.1, rot: 0.62 },
+    { x: 23, y: -95, rx: 1.6, ry: 1.5, rot: 0 },
   ]);
 }
 
 // ============================================================================
-// Photo 2: Sleek Bob — diagonal side-parted rounded chin/shoulder bob
+// Photo 2: Sleek Bob — smooth bell/A-line curved bob + diagonal side part
 // ============================================================================
 
 function drawSleekBobBack(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  const grad = ctx.createLinearGradient(0, -116, 0, -48);
-  grad.addColorStop(0, p.base);
-  grad.addColorStop(0.6, p.dark);
+  const grad = ctx.createLinearGradient(0, -118, 0, -45);
+  grad.addColorStop(0, p.midLight);
+  grad.addColorStop(0.35, p.base);
+  grad.addColorStop(0.75, p.dark);
   grad.addColorStop(1, p.deepShadow);
 
-  drawLock(ctx, grad, 1.9, () => {
+  // Smooth bell/A-line bob widening gently around jaw (±36px) & curving inward at y = -46
+  drawLock(ctx, grad, 2.0, () => {
     ctx.beginPath();
-    ctx.moveTo(-30, -90);
-    ctx.bezierCurveTo(-36, -72, -36, -54, -29, -46);
-    // Feathered inward-curling bob bottom edge
-    ctx.quadraticCurveTo(-24, -50, -21, -45);
-    ctx.quadraticCurveTo(-11, -50, 0, -47);
-    ctx.quadraticCurveTo(11, -50, 21, -45);
-    ctx.quadraticCurveTo(24, -50, 29, -46);
-    ctx.bezierCurveTo(36, -54, 36, -72, 30, -90);
-    ctx.arc(0, -90, 30, 0, Math.PI, true);
+    ctx.moveTo(-30, -92);
+    ctx.bezierCurveTo(-36, -74, -39, -56, -33, -47);
+    // 4 crisp feathered inward tips along bottom hem
+    ctx.quadraticCurveTo(-27, -43, -23, -48);
+    ctx.quadraticCurveTo(-18, -42, -13, -48);
+    ctx.quadraticCurveTo(0, -44, 13, -48);
+    ctx.quadraticCurveTo(18, -42, 23, -48);
+    ctx.quadraticCurveTo(27, -43, 33, -47);
+    ctx.bezierCurveTo(39, -56, 36, -74, 30, -92);
+    ctx.bezierCurveTo(29, -112, 16, -120, 0, -120);
+    ctx.bezierCurveTo(-16, -120, -29, -112, -30, -92);
     ctx.closePath();
   });
 
-  // Subtle vertical feathered lock separations along bob ends
   ctx.strokeStyle = p.deepShadow;
-  ctx.lineWidth = 1.15;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(-26, -66);
-  ctx.quadraticCurveTo(-28, -56, -24, -49);
-  ctx.moveTo(26, -66);
-  ctx.quadraticCurveTo(28, -56, 24, -49);
+  ctx.moveTo(-29, -68);
+  ctx.quadraticCurveTo(-32, -56, -27, -48);
+  ctx.moveTo(29, -68);
+  ctx.quadraticCurveTo(32, -56, 27, -48);
   ctx.stroke();
 }
 
 function drawSleekBobFront(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  // Subtle diagonal forehead shadow under side-swept bob bang
-  ctx.fillStyle = 'rgba(150, 92, 84, 0.16)';
+  // Subtle diagonal forehead cast shadow along the high slight-right side part
+  ctx.fillStyle = 'rgba(150, 92, 84, 0.17)';
   ctx.beginPath();
-  ctx.moveTo(-22, -88);
-  ctx.quadraticCurveTo(-6, -96, 4, -102);
-  ctx.lineTo(18, -90);
-  ctx.lineTo(4, -108);
-  ctx.lineTo(-22, -96);
+  ctx.moveTo(-22, -86);
+  ctx.quadraticCurveTo(-7, -94, 3, -104);
+  ctx.lineTo(19, -90);
+  ctx.lineTo(4, -109);
+  ctx.lineTo(-22, -97);
   ctx.closePath();
   ctx.fill();
 
-  const grad = ctx.createLinearGradient(0, -118, 0, -48);
+  const grad = ctx.createLinearGradient(0, -119, 0, -46);
   grad.addColorStop(0, p.midLight);
-  grad.addColorStop(0.42, p.base);
+  grad.addColorStop(0.38, p.base);
   grad.addColorStop(1, p.dark);
 
-  // Full glossy left diagonal sweep curving nicely down to chin/shoulder
-  drawLock(ctx, grad, 1.85, () => {
+  // Big diagonal sweeping left curtain curving over left ear down to inward chin tip (-18, -48)
+  drawLock(ctx, grad, 1.95, () => {
     ctx.beginPath();
-    ctx.moveTo(4, -114);
-    ctx.bezierCurveTo(-18, -119, -35, -105, -34, -82);
-    ctx.bezierCurveTo(-34, -64, -31, -50, -24, -47);
-    ctx.quadraticCurveTo(-20, -56, -21, -72);
-    ctx.quadraticCurveTo(-21, -86, -15, -91);
-    ctx.bezierCurveTo(-6, -96, 2, -103, 4, -114);
+    ctx.moveTo(3, -115);
+    ctx.bezierCurveTo(-18, -121, -35, -106, -34.5, -82);
+    ctx.bezierCurveTo(-34.5, -62, -32, -50, -23, -46);
+    ctx.quadraticCurveTo(-18, -47, -18, -53);
+    ctx.bezierCurveTo(-22, -62, -23, -76, -21, -87);
+    ctx.bezierCurveTo(-13, -92, -1, -99, 3, -115);
     ctx.closePath();
   });
 
-  // Sleek right bob lobe tucking behind the peeking right ear
-  drawLock(ctx, grad, 1.85, () => {
+  // Right sleek side lobe tucking CLEANLY ABOVE/BEHIND the visible right ear at (+23, -83)!
+  drawLock(ctx, grad, 1.95, () => {
     ctx.beginPath();
-    ctx.moveTo(3, -114);
-    ctx.bezierCurveTo(21, -118, 35, -104, 34, -82);
-    ctx.bezierCurveTo(34, -64, 31, -50, 24, -47);
-    ctx.quadraticCurveTo(20, -56, 21, -71);
-    ctx.quadraticCurveTo(23, -84, 17, -91);
-    ctx.quadraticCurveTo(10, -96, 3, -106);
+    ctx.moveTo(2, -115);
+    ctx.bezierCurveTo(21, -120, 35, -105, 33.5, -86);
+    ctx.quadraticCurveTo(29, -82, 23, -83);
+    ctx.quadraticCurveTo(21, -93, 14, -99);
+    ctx.quadraticCurveTo(6, -104, 2, -115);
     ctx.closePath();
   });
 
-  // Crisp glossy parting stroke + fine hair lines
+  // Crisp glossy parting curve + fine bob strand lines
   ctx.strokeStyle = p.deepShadow;
-  ctx.lineWidth = 1.15;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(3, -113);
-  ctx.quadraticCurveTo(-1, -103, -11, -93);
-  ctx.moveTo(-18, -105);
-  ctx.bezierCurveTo(-29, -90, -29, -68, -24, -52);
-  ctx.moveTo(19, -105);
-  ctx.bezierCurveTo(29, -90, 29, -68, 24, -52);
+  ctx.moveTo(3, -114);
+  ctx.quadraticCurveTo(-1, -102, -15, -91);
+  ctx.moveTo(-18, -106);
+  ctx.bezierCurveTo(-29, -90, -30, -68, -23, -51);
+  ctx.moveTo(19, -106);
+  ctx.quadraticCurveTo(27, -96, 26, -85);
   ctx.stroke();
 
-  // Signature sleek oval + tiny dot highlights (Photo 2 charm!)
+  // Signature Photo 2 sleek oval + twin dot highlights
   drawGlossSpots(ctx, p.shine, [
-    { x: -16, y: -102, rx: 4.5, ry: 2.3, rot: -0.62 },
-    { x: -23, y: -95, rx: 1.5, ry: 1.5, rot: 0 },
-    { x: 16, y: -102, rx: 4.4, ry: 2.2, rot: 0.58 },
-    { x: 22, y: -96, rx: 1.5, ry: 1.5, rot: 0 },
+    { x: -17, y: -102, rx: 4.8, ry: 2.3, rot: -0.62 },
+    { x: -24, y: -94, rx: 1.5, ry: 1.5, rot: 0 },
+    { x: 17, y: -103, rx: 4.5, ry: 2.1, rot: 0.56 },
+    { x: 23, y: -96, rx: 1.4, ry: 1.4, rot: 0 },
   ]);
 }
 
 // ============================================================================
-// Photo 3: High Ponytail — high bouncy tied tail + full anime layered bangs
+// Photo 3: High Ponytail — big high arching tail + 3 sickle tips + bold bangs
 // ============================================================================
 
 function drawHighPonytailBack(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  const tailGrad = ctx.createLinearGradient(18, -124, 38, -50);
+  const tailGrad = ctx.createLinearGradient(16, -128, 46, -46);
   tailGrad.addColorStop(0, p.midLight);
-  tailGrad.addColorStop(0.4, p.base);
-  tailGrad.addColorStop(1, p.dark);
+  tailGrad.addColorStop(0.32, p.base);
+  tailGrad.addColorStop(0.85, p.dark);
+  tailGrad.addColorStop(1, p.deepShadow);
 
-  // Bouncy high arching ponytail cascading behind right shoulder
-  drawLock(ctx, tailGrad, 1.9, () => {
+  // Big high arching ponytail peaking at y = -126, sweeping out to x = +46, 3 sharp sickle tips
+  drawLock(ctx, tailGrad, 2.0, () => {
     ctx.beginPath();
-    ctx.moveTo(16, -106);
-    ctx.bezierCurveTo(28, -128, 44, -116, 42, -88);
-    ctx.bezierCurveTo(41, -72, 38, -60, 32, -50);
-    // Feathered curved tips at tail bottom
-    ctx.quadraticCurveTo(30, -58, 26, -54);
-    ctx.quadraticCurveTo(25, -62, 21, -58);
-    ctx.bezierCurveTo(22, -74, 24, -90, 15, -101);
+    ctx.moveTo(16, -109);
+    ctx.bezierCurveTo(28, -134, 47, -122, 46, -88);
+    ctx.bezierCurveTo(45, -70, 42, -56, 33, -46);
+    // 3 crisp sickle-curved pointed tips
+    ctx.quadraticCurveTo(34, -56, 29, -59);
+    ctx.quadraticCurveTo(28, -50, 23, -47);
+    ctx.quadraticCurveTo(26, -57, 22, -61);
+    ctx.quadraticCurveTo(20, -54, 17, -51);
+    ctx.bezierCurveTo(22, -70, 24, -92, 15, -102);
     ctx.closePath();
   });
 
-  // Subtle hair-tie elastic band
+  // Hair-tie band at high base
   ctx.fillStyle = p.deepShadow;
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.65;
   ctx.beginPath();
-  ctx.ellipse(19, -104, 4.5, 6.2, -0.55, 0, Math.PI * 2);
+  ctx.ellipse(19.5, -106.5, 4.8, 6.8, -0.58, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Internal tail strand lines + highlight dot
+  // Flowing curved tail strand lines
   ctx.strokeStyle = p.deepShadow;
-  ctx.lineWidth = 1.1;
+  ctx.lineWidth = 1.15;
   ctx.beginPath();
-  ctx.moveTo(24, -110);
-  ctx.bezierCurveTo(35, -102, 36, -78, 30, -58);
-  ctx.moveTo(22, -102);
-  ctx.bezierCurveTo(29, -90, 30, -74, 25, -60);
+  ctx.moveTo(24, -116);
+  ctx.bezierCurveTo(38, -108, 40, -78, 32, -52);
+  ctx.moveTo(22, -104);
+  ctx.bezierCurveTo(32, -92, 32, -72, 24, -52);
   ctx.stroke();
-  drawGlossSpots(ctx, p.shine, [{ x: 30, y: -110, rx: 3.8, ry: 2.0, rot: 0.45 }]);
 
-  // Sleek rounded back crown
+  // Glossy ponytail crown highlight
+  drawGlossSpots(ctx, p.shine, [
+    { x: 31, y: -116, rx: 4.5, ry: 2.1, rot: 0.42 },
+    { x: 37, y: -110, rx: 1.5, ry: 1.4, rot: 0 },
+  ]);
+
+  // Clean sleek rounded back crown (keeps right ear cleanly exposed behind cheek lock)
   ctx.fillStyle = p.dark;
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.85;
+  ctx.lineWidth = 1.9;
   ctx.beginPath();
   ctx.ellipse(0, -90, 27.5, 24, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -291,170 +318,200 @@ function drawHighPonytailBack(ctx: CanvasRenderingContext2D, p: HairPalette): vo
 }
 
 function drawHighPonytailFront(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  // Forehead cast shadow under full layered bangs
+  // Forehead cast shadow under bold anime bangs
   ctx.fillStyle = 'rgba(150, 92, 84, 0.2)';
   ctx.beginPath();
-  ctx.moveTo(-22, -83);
-  ctx.quadraticCurveTo(0, -76, 22, -83);
-  ctx.lineTo(22, -96);
-  ctx.lineTo(-22, -96);
-  ctx.closePath();
-  ctx.fill();
-
-  const grad = ctx.createLinearGradient(0, -117, 0, -76);
-  grad.addColorStop(0, p.midLight);
-  grad.addColorStop(0.55, p.base);
-  grad.addColorStop(1, p.dark);
-
-  // Full rounded dome + slender inward-curving cheek locks framing face
-  drawLock(ctx, grad, 1.85, () => {
-    ctx.beginPath();
-    ctx.moveTo(-25, -68);
-    ctx.bezierCurveTo(-30, -84, -30, -114, 0, -115);
-    ctx.bezierCurveTo(30, -114, 30, -84, 25, -68);
-    // Right cheek-framing lock tapering neatly toward chin while ear peeks
-    ctx.quadraticCurveTo(21, -76, 21, -88);
-    ctx.quadraticCurveTo(17, -92, 13, -84);
-    ctx.quadraticCurveTo(8, -81, 5, -88);
-    ctx.quadraticCurveTo(1, -78, -4, -88);
-    ctx.quadraticCurveTo(-9, -81, -13, -88);
-    ctx.quadraticCurveTo(-18, -80, -21, -88);
-    ctx.quadraticCurveTo(-21, -75, -25, -68);
-    ctx.closePath();
-  });
-
-  // Crisp foreground tapered bang locks
-  const bangs: ReadonlyArray<{ x: number; tipX: number; tipY: number; w: number }> = [
-    { x: -13, tipX: -14, tipY: -79, w: 6.4 },
-    { x: -4.5, tipX: -3.5, tipY: -77, w: 6.8 },
-    { x: 4.5, tipX: 4, tipY: -77.5, w: 6.6 },
-    { x: 13.5, tipX: 15, tipY: -80, w: 6.2 },
-  ];
-  for (const b of bangs) {
-    drawLock(ctx, grad, 1.15, () => {
-      ctx.beginPath();
-      ctx.moveTo(b.x - b.w * 0.5, -97);
-      ctx.quadraticCurveTo(b.x - b.w * 0.35, -85, b.tipX, b.tipY);
-      ctx.quadraticCurveTo(b.x + b.w * 0.4, -85, b.x + b.w * 0.5, -97);
-      ctx.closePath();
-    });
-  }
-
-  // Glossy anime shine patches across upper crown (Photo 3 charm!)
-  drawGlossSpots(ctx, p.shine, [
-    { x: -11, y: -102, rx: 5.5, ry: 2.3, rot: -0.35 },
-    { x: 9, y: -102, rx: 4.8, ry: 2.1, rot: 0.32 },
-    { x: 17, y: -99, rx: 1.7, ry: 1.5, rot: 0 },
-  ]);
-}
-
-// ============================================================================
-// Photo 4: Fluffy Ahoge — bouncy curled top ahoge, wolf wings & wavy volume
-// ============================================================================
-
-function drawFluffyAhogeBack(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  const grad = ctx.createLinearGradient(0, -114, 0, -34);
-  grad.addColorStop(0, p.base);
-  grad.addColorStop(0.6, p.dark);
-  grad.addColorStop(1, p.deepShadow);
-
-  drawLock(ctx, grad, 2.0, () => {
-    ctx.beginPath();
-    ctx.moveTo(-29, -86);
-    // Left flared wolf-cut wing & wavy lower cloud curls
-    ctx.bezierCurveTo(-36, -80, -40, -76, -42, -74);
-    ctx.quadraticCurveTo(-35, -70, -33, -64);
-    ctx.bezierCurveTo(-39, -56, -38, -42, -29, -36);
-    ctx.quadraticCurveTo(-24, -31, -18, -36);
-    ctx.quadraticCurveTo(-11, -30, 0, -35);
-    ctx.quadraticCurveTo(11, -30, 18, -36);
-    ctx.quadraticCurveTo(24, -31, 29, -36);
-    ctx.bezierCurveTo(38, -42, 39, -56, 33, -64);
-    ctx.quadraticCurveTo(35, -70, 42, -74);
-    ctx.bezierCurveTo(40, -76, 36, -80, 29, -86);
-    ctx.arc(0, -90, 29, 0, Math.PI, true);
-    ctx.closePath();
-  });
-
-  // Internal wavy curl depth arcs
-  ctx.strokeStyle = p.deepShadow;
-  ctx.lineWidth = 1.25;
-  ctx.beginPath();
-  ctx.moveTo(-28, -68);
-  ctx.quadraticCurveTo(-33, -55, -26, -43);
-  ctx.moveTo(28, -68);
-  ctx.quadraticCurveTo(33, -55, 26, -43);
-  ctx.stroke();
-}
-
-function drawFluffyAhogeFront(ctx: CanvasRenderingContext2D, p: HairPalette): void {
-  // Iconic big bouncy curled top AHOGE antenna! (Photo 4 signature!)
-  drawLock(ctx, p.midLight, 1.9, () => {
-    ctx.beginPath();
-    ctx.moveTo(-2, -112);
-    ctx.bezierCurveTo(-10, -128, 12, -138, 16, -123);
-    ctx.bezierCurveTo(10, -129, 1, -125, 4, -112);
-    ctx.closePath();
-  });
-
-  // Soft forehead cast shadow underneath parted fluffy bangs
-  ctx.fillStyle = 'rgba(150, 92, 84, 0.18)';
-  ctx.beginPath();
-  ctx.moveTo(-22, -85);
-  ctx.quadraticCurveTo(0, -77, 22, -85);
+  ctx.moveTo(-22, -82);
+  ctx.quadraticCurveTo(0, -74, 22, -82);
   ctx.lineTo(22, -97);
   ctx.lineTo(-22, -97);
   ctx.closePath();
   ctx.fill();
 
-  const domeGrad = ctx.createLinearGradient(0, -118, 0, -64);
-  domeGrad.addColorStop(0, p.midLight);
-  domeGrad.addColorStop(0.55, p.base);
-  domeGrad.addColorStop(1, p.dark);
+  const grad = ctx.createLinearGradient(0, -118, 0, -61);
+  grad.addColorStop(0, p.midLight);
+  grad.addColorStop(0.5, p.base);
+  grad.addColorStop(1, p.dark);
 
-  // Fluffy layered dome with twin wolf-cut flared cheek wings & soft parted bangs
-  drawLock(ctx, domeGrad, 1.9, () => {
+  // Full smooth anime dome + long bold inward-curving cheek locks (y = -61)
+  drawLock(ctx, grad, 1.95, () => {
     ctx.beginPath();
-    ctx.moveTo(-24, -64);
-    ctx.quadraticCurveTo(-33, -72, -32, -82);
-    // Left flared wolf wing tip
-    ctx.lineTo(-39, -86);
-    ctx.quadraticCurveTo(-31, -93, -30, -100);
-    ctx.bezierCurveTo(-28, -114, -14, -116, 0, -115);
-    ctx.bezierCurveTo(14, -116, 28, -114, 30, -100);
-    // Right flared wolf wing tip
-    ctx.quadraticCurveTo(31, -93, 39, -86);
-    ctx.lineTo(32, -82);
-    ctx.quadraticCurveTo(33, -72, 24, -64);
-    // Inward-curling cheek-hugging side locks
-    ctx.quadraticCurveTo(21, -74, 21, -84);
-    ctx.quadraticCurveTo(15, -80, 10, -87);
-    ctx.lineTo(6, -80);
-    ctx.quadraticCurveTo(2, -84, 0, -92);
-    // Cute center bang dipping softly between eyes
-    ctx.lineTo(-2, -79);
-    ctx.quadraticCurveTo(-7, -85, -10, -87);
-    ctx.quadraticCurveTo(-15, -80, -21, -84);
-    ctx.quadraticCurveTo(-21, -74, -24, -64);
+    ctx.moveTo(-23, -61);
+    ctx.bezierCurveTo(-30, -76, -31, -114, 0, -116);
+    ctx.bezierCurveTo(31, -114, 30, -76, 23, -61);
+    // Right cheek lock tapering smoothly up while leaving right ear peeking behind
+    ctx.quadraticCurveTo(20, -71, 21, -87);
+    // Bold asymmetrical spiky-smooth anime bangs across forehead
+    ctx.quadraticCurveTo(16, -90, 12, -82);
+    ctx.quadraticCurveTo(6, -84, 4, -89);
+    ctx.quadraticCurveTo(0, -74, -6, -88);
+    ctx.quadraticCurveTo(-11, -81, -15, -80);
+    ctx.quadraticCurveTo(-17, -86, -21, -88);
+    ctx.quadraticCurveTo(-20, -71, -23, -61);
     ctx.closePath();
   });
 
-  // Layered hair parting strokes
+  // Bold central-left dipping V-bang highlight accent
+  drawLock(ctx, p.midLight, 1.35, () => {
+    ctx.beginPath();
+    ctx.moveTo(-7, -97);
+    ctx.quadraticCurveTo(-3, -84, 1, -74);
+    ctx.quadraticCurveTo(3, -85, 5, -97);
+    ctx.closePath();
+  });
+
+  // Sweeping side strand grooves
   ctx.strokeStyle = p.deepShadow;
   ctx.lineWidth = 1.15;
   ctx.beginPath();
-  ctx.moveTo(-2, -112);
-  ctx.quadraticCurveTo(-9, -102, -10, -88);
-  ctx.moveTo(2, -112);
-  ctx.quadraticCurveTo(9, -102, 10, -88);
+  ctx.moveTo(-19, -104);
+  ctx.quadraticCurveTo(-25, -86, -22, -68);
+  ctx.moveTo(19, -104);
+  ctx.quadraticCurveTo(25, -86, 22, -68);
   ctx.stroke();
 
-  // Warm soft oval + dot glossy highlights (Photo 4 charm!)
+  // Bold Photo 3 anime highlight pills + twin dots
   drawGlossSpots(ctx, p.shine, [
-    { x: -17, y: -99, rx: 4.5, ry: 2.8, rot: -0.45 },
-    { x: -10, y: -103, rx: 1.5, ry: 1.5, rot: 0 },
-    { x: 17, y: -99, rx: 4.5, ry: 2.8, rot: 0.45 },
-    { x: 10, y: -103, rx: 1.5, ry: 1.5, rot: 0 },
+    { x: -12, y: -102, rx: 6.2, ry: 2.5, rot: -0.34 },
+    { x: 9, y: -102, rx: 5.2, ry: 2.2, rot: 0.32 },
+    { x: 17, y: -98, rx: 1.8, ry: 1.6, rot: 0 },
+    { x: -21, y: -96, rx: 1.4, ry: 1.4, rot: 0 },
+  ]);
+}
+
+// ============================================================================
+// Photo 4: Fluffy Ahoge — big hooked ahoge, 2-tier wolf wings & curly volume
+// ============================================================================
+
+function drawFluffyAhogeBack(ctx: CanvasRenderingContext2D, p: HairPalette): void {
+  const grad = ctx.createLinearGradient(0, -116, 0, -30);
+  grad.addColorStop(0, p.midLight);
+  grad.addColorStop(0.45, p.base);
+  grad.addColorStop(0.85, p.dark);
+  grad.addColorStop(1, p.deepShadow);
+
+  // Ultra-wide fluffy layered wolf-cut (±43px) with 2 stacked side wings + plump curly lower locks
+  drawLock(ctx, grad, 2.2, () => {
+    ctx.beginPath();
+    ctx.moveTo(-29, -89);
+    // Left upper wolf wing
+    ctx.quadraticCurveTo(-36, -84, -43, -81);
+    ctx.quadraticCurveTo(-36, -75, -34, -71);
+    // Left lower wider wing
+    ctx.quadraticCurveTo(-39, -66, -42, -61);
+    ctx.quadraticCurveTo(-36, -57, -34, -52);
+    // 3 plump curly scalloped bottom lobes on left -> center -> right
+    ctx.bezierCurveTo(-40, -44, -36, -32, -26, -34);
+    ctx.quadraticCurveTo(-21, -29, -15, -35);
+    ctx.quadraticCurveTo(0, -29, 15, -35);
+    ctx.quadraticCurveTo(21, -29, 26, -34);
+    ctx.bezierCurveTo(36, -32, 40, -44, 34, -52);
+    // Right lower wing
+    ctx.quadraticCurveTo(36, -57, 42, -61);
+    ctx.quadraticCurveTo(39, -66, 34, -71);
+    // Right upper wing
+    ctx.quadraticCurveTo(36, -75, 43, -81);
+    ctx.quadraticCurveTo(36, -84, 29, -89);
+    ctx.bezierCurveTo(28, -112, 15, -119, 0, -119);
+    ctx.bezierCurveTo(-15, -119, -28, -112, -29, -89);
+    ctx.closePath();
+  });
+
+  // Plump curl crease arcs inside lower mane
+  ctx.strokeStyle = p.deepShadow;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(-28, -68);
+  ctx.bezierCurveTo(-34, -54, -32, -43, -25, -37);
+  ctx.moveTo(28, -68);
+  ctx.bezierCurveTo(34, -54, 32, -43, 25, -37);
+  ctx.stroke();
+}
+
+function drawFluffyAhogeFront(ctx: CanvasRenderingContext2D, p: HairPalette): void {
+  // Big plump hooked top-center AHOGE arching up to y = -136! (Photo 4 signature!)
+  drawLock(ctx, p.midLight, 2.15, () => {
+    ctx.beginPath();
+    ctx.moveTo(-3, -113);
+    ctx.bezierCurveTo(-12, -130, 8, -142, 18, -126);
+    ctx.quadraticCurveTo(17, -121, 13, -122);
+    ctx.bezierCurveTo(10, -132, 1, -128, 4.5, -113);
+    ctx.closePath();
+  });
+  // Ahoge glossy highlight stripe
+  ctx.strokeStyle = p.shine;
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.moveTo(1, -126);
+  ctx.quadraticCurveTo(7, -132, 12, -127);
+  ctx.stroke();
+
+  // Forehead cast shadow under plump parted bangs
+  ctx.fillStyle = 'rgba(150, 92, 84, 0.19)';
+  ctx.beginPath();
+  ctx.moveTo(-22, -84);
+  ctx.quadraticCurveTo(0, -76, 22, -84);
+  ctx.lineTo(22, -97);
+  ctx.lineTo(-22, -97);
+  ctx.closePath();
+  ctx.fill();
+
+  const domeGrad = ctx.createLinearGradient(0, -118, 0, -63);
+  domeGrad.addColorStop(0, p.midLight);
+  domeGrad.addColorStop(0.5, p.base);
+  domeGrad.addColorStop(1, p.dark);
+
+  // Fluffy dome with flared cheek wings & soft inward cheek locks (y = -63)
+  drawLock(ctx, domeGrad, 2.1, () => {
+    ctx.beginPath();
+    ctx.moveTo(-23, -63);
+    ctx.quadraticCurveTo(-32, -70, -32, -80);
+    ctx.lineTo(-40, -84);
+    ctx.quadraticCurveTo(-31, -92, -30, -101);
+    ctx.bezierCurveTo(-28, -114, -14, -117, 0, -116);
+    ctx.bezierCurveTo(14, -117, 28, -114, 30, -101);
+    ctx.quadraticCurveTo(31, -92, 40, -84);
+    ctx.lineTo(32, -80);
+    ctx.quadraticCurveTo(32, -70, 23, -63);
+    // Inward-curving soft cheek locks
+    ctx.quadraticCurveTo(20, -73, 21, -84);
+    ctx.quadraticCurveTo(14, -81, 10, -88);
+    // 3 plump parted bangs (center teardrop dipping right between eyes!)
+    ctx.quadraticCurveTo(8, -79, 5, -77);
+    ctx.quadraticCurveTo(2, -83, 0, -90);
+    ctx.quadraticCurveTo(-2, -83, -5, -77);
+    ctx.quadraticCurveTo(-8, -79, -10, -88);
+    ctx.quadraticCurveTo(-14, -81, -21, -84);
+    ctx.quadraticCurveTo(-20, -73, -23, -63);
+    ctx.closePath();
+  });
+
+  // Soft center teardrop bang in foreground
+  drawLock(ctx, p.midLight, 1.45, () => {
+    ctx.beginPath();
+    ctx.moveTo(-4, -99);
+    ctx.quadraticCurveTo(-5, -86, 0, -77);
+    ctx.quadraticCurveTo(5, -86, 4, -99);
+    ctx.closePath();
+  });
+
+  // Layered hair part depth lines
+  ctx.strokeStyle = p.deepShadow;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-3, -113);
+  ctx.quadraticCurveTo(-11, -102, -12, -87);
+  ctx.moveTo(3, -113);
+  ctx.quadraticCurveTo(11, -102, 12, -87);
+  ctx.stroke();
+
+  // Warm oval + twin dots + vertical center-bang shine drop (Photo 4 charm!)
+  drawGlossSpots(ctx, p.shine, [
+    { x: -18, y: -99, rx: 4.8, ry: 2.9, rot: -0.45 },
+    { x: -10, y: -103, rx: 1.6, ry: 1.6, rot: 0 },
+    { x: 18, y: -99, rx: 4.8, ry: 2.9, rot: 0.45 },
+    { x: 10, y: -103, rx: 1.6, ry: 1.6, rot: 0 },
+    { x: 0, y: -91, rx: 1.2, ry: 2.8, rot: 0 },
   ]);
 }
 

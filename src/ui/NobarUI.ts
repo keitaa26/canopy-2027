@@ -551,8 +551,8 @@ export class NobarUI {
         drawChibiAvatar(
           ctx,
           cssSize * 0.5,
-          cssSize * 0.91,
-          1.36,
+          cssSize * 0.9,
+          1.24,
           this.draftProfile,
           {
             isMoving: false,

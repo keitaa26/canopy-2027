@@ -2,6 +2,7 @@ import type { LightSource, RGB } from '../types/fireworks';
 import type { AvatarProfile, FloatingEmote, Participant } from '../types/nobar';
 import { clamp } from '../utils/math';
 import { EYE_COLORS, getOutfitById, type OutfitOption } from './AvatarCatalog';
+import { drawFemaleBackHair, drawFemaleFrontHair } from './FemaleHairRenderer';
 import { drawMaleBackHair, drawMaleFrontHair, isMaleHairStyle } from './MaleHairRenderer';
 
 export interface ChibiDrawState {
@@ -652,73 +653,7 @@ function drawBackHair(
     drawMaleBackHair(ctx, rawStyle, color);
     return;
   }
-
-  ctx.fillStyle = color;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.95;
-
-  switch (rawStyle) {
-    case 'long': {
-      ctx.beginPath();
-      ctx.moveTo(-29, -86);
-      ctx.quadraticCurveTo(-36, -64, -30, -46);
-      ctx.quadraticCurveTo(-24, -49, -22, -41);
-      ctx.quadraticCurveTo(-11, -46, 0, -42);
-      ctx.quadraticCurveTo(11, -46, 22, -41);
-      ctx.quadraticCurveTo(24, -49, 30, -46);
-      ctx.quadraticCurveTo(36, -64, 29, -86);
-      ctx.arc(0, -88, 29, 0, Math.PI, true);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-    case 'twintails': {
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.ellipse(s * 32, -74, 10.5, 19, -s * 0.28, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.arc(0, -88, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-    case 'bob': {
-      ctx.beginPath();
-      ctx.moveTo(-28, -90);
-      ctx.quadraticCurveTo(-35, -72, -31, -55);
-      ctx.quadraticCurveTo(-26, -59, -24, -52);
-      ctx.lineTo(24, -52);
-      ctx.quadraticCurveTo(26, -59, 31, -55);
-      ctx.quadraticCurveTo(35, -72, 28, -90);
-      ctx.arc(0, -88, 28.5, 0, Math.PI, true);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-    case 'ponytail': {
-      ctx.beginPath();
-      ctx.ellipse(22, -76, 9.5, 18.5, -0.46, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -88, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-    default: {
-      ctx.beginPath();
-      ctx.ellipse(0, -89, 28.5, 25.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-  }
+  drawFemaleBackHair(ctx, rawStyle, color);
 }
 
 function drawFrontHair(
@@ -730,76 +665,7 @@ function drawFrontHair(
     drawMaleFrontHair(ctx, rawStyle, color);
     return;
   }
-
-  const shadow = shadeHex(color, 0.78);
-  const lightTint = 'rgba(255, 255, 255, 0.34)';
-  ctx.fillStyle = color;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.85;
-
-  switch (rawStyle) {
-    case 'long':
-    case 'twintails':
-    case 'bob':
-    case 'ponytail': {
-      // Soft rounded layered bangs + cheek-framing anime locks (Ref 3)
-      ctx.beginPath();
-      ctx.moveTo(-28, -78);
-      ctx.quadraticCurveTo(-30, -112, 0, -114);
-      ctx.quadraticCurveTo(30, -112, 28, -78);
-      ctx.quadraticCurveTo(25, -62, 20, -59);
-      ctx.quadraticCurveTo(23, -76, 18, -86);
-      ctx.lineTo(12, -79);
-      ctx.lineTo(8, -89);
-      ctx.lineTo(1, -78);
-      ctx.lineTo(-4, -88);
-      ctx.lineTo(-11, -78);
-      ctx.lineTo(-17, -87);
-      ctx.quadraticCurveTo(-23, -76, -20, -59);
-      ctx.quadraticCurveTo(-25, -62, -28, -78);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = lightTint;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(0, -90, 19, Math.PI * 1.24, Math.PI * 1.58);
-      ctx.stroke();
-      ctx.strokeStyle = shadow;
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      ctx.moveTo(-8, -104);
-      ctx.quadraticCurveTo(-11, -93, -9, -85);
-      ctx.moveTo(8, -104);
-      ctx.quadraticCurveTo(11, -93, 9, -85);
-      ctx.stroke();
-      break;
-    }
-
-    default: {
-      // Fallback wispy bangs
-      ctx.beginPath();
-      ctx.moveTo(-27, -79);
-      ctx.quadraticCurveTo(-34, -95, -24, -106);
-      ctx.quadraticCurveTo(-14, -116, 0, -115);
-      ctx.quadraticCurveTo(16, -116, 25, -105);
-      ctx.quadraticCurveTo(34, -94, 27, -79);
-      ctx.lineTo(22, -85);
-      ctx.lineTo(18, -76);
-      ctx.lineTo(13, -84);
-      ctx.lineTo(8, -74);
-      ctx.lineTo(2, -84);
-      ctx.lineTo(-3, -73);
-      ctx.lineTo(-9, -84);
-      ctx.lineTo(-15, -75);
-      ctx.lineTo(-20, -85);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      break;
-    }
-  }
+  drawFemaleFrontHair(ctx, rawStyle, color);
 }
 
 function drawAccessory(
@@ -1311,12 +1177,22 @@ export function drawChibiAvatar(
       ctx.arc(ex + 1.6, eyeY + 2.1, 0.9, 0, Math.PI * 2);
       ctx.fill();
 
-      // Thick expressive upper eyelash arch
+      // Thick expressive upper eyelash arch (+ delicate outer lash flick for female avatars)
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.arc(ex, eyeY + 0.5, 5.9, Math.PI * 1.12, Math.PI * 1.88);
       ctx.stroke();
+
+      if (isFemale) {
+        ctx.lineWidth = 1.55;
+        ctx.beginPath();
+        ctx.moveTo(ex + s * 5.2, eyeY - 1.6);
+        ctx.quadraticCurveTo(ex + s * 7.2, eyeY - 2.6, ex + s * 7.8, eyeY - 4.0);
+        ctx.moveTo(ex + s * 4.2, eyeY - 3.9);
+        ctx.quadraticCurveTo(ex + s * 5.6, eyeY - 5.2, ex + s * 6.0, eyeY - 6.3);
+        ctx.stroke();
+      }
 
       // Delicate eyebrow
       ctx.lineWidth = 1.45;

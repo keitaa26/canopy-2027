@@ -1,6 +1,6 @@
 const INK = '#261d22';
 
-interface HairPalette {
+export interface HairPalette {
   base: string;
   dark: string;
   deepShadow: string;
@@ -27,7 +27,7 @@ function rgbStr(r: number, g: number, b: number, a = 1): string {
   return a >= 0.999 ? `rgb(${cr},${cg},${cb})` : `rgba(${cr},${cg},${cb},${a.toFixed(3)})`;
 }
 
-function getHairPalette(hex: string): HairPalette {
+export function getHairPalette(hex: string): HairPalette {
   const { r, g, b } = parseHexRgb(hex);
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   const isLight = lum > 0.62;

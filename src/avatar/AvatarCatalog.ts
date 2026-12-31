@@ -78,9 +78,9 @@ export const HAIR_STYLES: readonly HairStyleOption[] = [
   { id: 'undercut', label: 'Undercut', gender: 'male' },
   { id: 'fringe', label: 'Textured Fringe', gender: 'male' },
   { id: 'long', label: 'Long Wave', gender: 'female' },
-  { id: 'twintails', label: 'Twintails', gender: 'female' },
-  { id: 'bob', label: 'Cute Bob', gender: 'female' },
-  { id: 'ponytail', label: 'Ponytail', gender: 'female' },
+  { id: 'bob', label: 'Sleek Bob', gender: 'female' },
+  { id: 'ponytail', label: 'High Ponytail', gender: 'female' },
+  { id: 'fluffy-wave', label: 'Fluffy Ahoge', gender: 'female' },
 ];
 
 /**
